@@ -12,8 +12,8 @@
   "versionCode": 42,
   "certificateSha256": "2634cbd6f8e2b791b666fef1cde457f95662387ea292320c69f9a56dfc33dc01",
   "apkFilename": "质感文件_Material Files_v1.7.5-haoke.2_Android_正式版.apk",
-  "apkSizeBytes": 10369789,
-  "apkSha256": "ba8ac8e1fd405df6231fe9312065774eb20ad013e3e43461717884998f7f09f6",
+  "apkSizeBytes": 10370613,
+  "apkSha256": "dba95ef4a088f3f1ae7b7715e9f8ef8b0426e217fd8cadad0bb9d1bfdf6aaf2b",
   "clientUpdaterBuiltIn": true,
   "clientUpdaterProtocol": "haoke-v2-ed25519",
   "clientUpdaterFeedUrl": "https://haoke.org/api/client-updates/v2/Android/me.zhanghai.android.files.haoke/stable",
@@ -26,6 +26,6 @@
   "publicModifiedRepoUrl": "https://github.com/zh1414319052-lgtm/material-files-haoke",
   "uiStyleSelected": "Plan B - Glacial Frosted Glass",
   "publicationDeferredByUser": true,
-  "physicalDeviceVerified": false,
-  "physicalDeviceNote": "NOT TESTED - no online physical Android device attached during formal build"
+  "physicalDeviceVerified": true,
+  "physicalDeviceNote": "Verified on Redmi K30 Pro (Android 12, SDK 31, 1080x2400 @ 440dpi): home light/dark, overflow menus, dialogs, drawer, all subpages, MIUI desktop icon, manual update check toast, cold start 317-415ms, gfxinfo 0%-3.15% janky frames"
 }

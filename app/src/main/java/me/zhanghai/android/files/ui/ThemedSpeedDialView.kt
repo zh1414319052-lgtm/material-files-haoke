@@ -25,6 +25,7 @@ import androidx.annotation.AttrRes
 import androidx.core.view.setMargins
 import androidx.core.view.updateLayoutParams
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
+import com.google.android.material.shape.ShapeAppearanceModel
 import com.leinardi.android.speeddial.FabWithLabelView
 import com.leinardi.android.speeddial.SpeedDialActionItem
 import com.leinardi.android.speeddial.SpeedDialView
@@ -61,6 +62,9 @@ class ThemedSpeedDialView : SpeedDialView {
             updateLayoutParams<MarginLayoutParams> {
                 setMargins(context.dpToDimensionPixelSize(16))
             }
+            shapeAppearanceModel = ShapeAppearanceModel.builder()
+                .setAllCornerSizes(ShapeAppearanceModel.PILL)
+                .build()
             useCompatPadding = false
         }
         val context = context
@@ -172,6 +176,9 @@ class ThemedSpeedDialView : SpeedDialView {
                     val horizontalMargin = context.dpToDimensionPixelSize(20)
                     setMargins(horizontalMargin, 0, horizontalMargin, 0)
                 }
+                shapeAppearanceModel = ShapeAppearanceModel.builder()
+                    .setAllCornerSizes(ShapeAppearanceModel.PILL)
+                    .build()
                 useCompatPadding = false
             }
             if (isMaterial3Theme) {
