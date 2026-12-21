@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "softwareNameZh": "质感文件",
   "softwareNameEn": "Material Files",
-  "softwareId": "material-files-haoke",
+  "softwareId": "cad6b97282ba2ccc",
   "applicationId": "me.zhanghai.android.files.haoke",
   "platform": "Android",
   "channel": "stable",
@@ -12,12 +12,16 @@
   "versionCode": 42,
   "certificateSha256": "2634cbd6f8e2b791b666fef1cde457f95662387ea292320c69f9a56dfc33dc01",
   "apkFilename": "质感文件_Material Files_v1.7.5-haoke.2_Android_正式版.apk",
-  "apkSizeBytes": 10370613,
-  "apkSha256": "dba95ef4a088f3f1ae7b7715e9f8ef8b0426e217fd8cadad0bb9d1bfdf6aaf2b",
+  "apkSizeBytes": 10370650,
+  "apkSha256": "d558dfcd59ccee870d5bb4dad6d2eb58045a9b42780829ccb1d60d8caef9d53b",
   "clientUpdaterBuiltIn": true,
   "clientUpdaterProtocol": "haoke-v2-ed25519",
   "clientUpdaterFeedUrl": "https://haoke.org/api/client-updates/v2/Android/me.zhanghai.android.files.haoke/stable",
   "clientUpdaterKeyId": "haoke-updates-000ef7a45a5a58d5",
+  "clientUpdaterPublishedRevision": 1,
+  "clientUpdaterReleaseId": "v1_7_5_haoke_2_r42",
+  "websiteCatalogUrl": "https://www.haoke.org/software/cad6b97282ba2ccc",
+  "websiteSoftwareRevision": 16,
   "remotePopupEnabled": false,
   "telemetryEnabled": false,
   "license": "GPL-3.0",
@@ -25,7 +29,11 @@
   "upstreamCommit": "93c333960aa897836ba3f215a19d0cb0de494db1",
   "publicModifiedRepoUrl": "https://github.com/zh1414319052-lgtm/material-files-haoke",
   "uiStyleSelected": "Plan B - Glacial Frosted Glass",
-  "publicationDeferredByUser": true,
+  "publicationDeferredByUser": false,
+  "artifactVerification": {
+    "source": "agent-verified-local-package",
+    "remoteVerified": false
+  },
   "physicalDeviceVerified": true,
-  "physicalDeviceNote": "Verified on Redmi K30 Pro (Android 12, SDK 31, 1080x2400 @ 440dpi): home light/dark, overflow menus, dialogs, drawer, all subpages, MIUI desktop icon, manual update check toast, cold start 317-415ms, gfxinfo 0%-3.15% janky frames"
+  "physicalDeviceNote": "Verified on Redmi K30 Pro (Android 12, SDK 31, 1080x2400 @ 440dpi): home light/dark, overflow menus, dialogs, drawer, all subpages, MIUI desktop icon, live online Ed25519 update check, cold start 317-415ms, gfxinfo 0%-3.15% janky frames"
 }

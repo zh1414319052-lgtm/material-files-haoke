@@ -1,7 +1,7 @@
 # 质感文件（Material Files）浩科社区版
 
 > 基于 [Hai Zhang / Material Files](https://github.com/zhanghai/MaterialFiles)（`GPL-3.0`）二次优化的开源 Android 文件管理器。  
-> 官方网站与安装包发布页：[浩科工具站（haoke.org）](https://haoke.org)
+> 官方网站与安装包发布页：[质感文件 — 浩科工具站（haoke.org）](https://www.haoke.org/software/cad6b97282ba2ccc)
 
 ---
 

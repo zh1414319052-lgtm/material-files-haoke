@@ -25,7 +25,7 @@ android {
         resValue 'string', 'app_version', versionName + ' (' + versionCode + ')'
         resValue 'string', 'app_package_id', applicationId
         buildConfigField 'String', 'FILE_PROVIDIER_AUTHORITY', 'APPLICATION_ID + ".file_provider"'
-        buildConfigField 'String', 'HAOKE_SOFTWARE_ID', '"material-files-haoke"'
+        buildConfigField 'String', 'HAOKE_SOFTWARE_ID', '"cad6b97282ba2ccc"'
         buildConfigField 'String', 'HAOKE_UPDATE_CHANNEL', '"stable"'
         externalNativeBuild {
             cmake {
