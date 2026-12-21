@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Glacial Frosted Glass Design Tokens (Light Mode)
+  ~ Derived from design/glacial-glass/design.haoke-ui.json (Plan B)
+  -->
+<resources>
+    <color name="glacial_bg_top">#DCEBFA</color>
+    <color name="glacial_bg_mid">#F2F6FC</color>
+    <color name="glacial_bg_bottom">#E4F1F8</color>
+    <color name="glacial_bg_solid">#EEF4FB</color>
+
+    <color name="glacial_surface_glass">#CCFFFFFF</color>
+    <color name="glacial_surface_glass_strong">#EBFFFFFF</color>
+    <color name="glacial_surface_tile">#D9FFFFFF</color>
+    <color name="glacial_surface_chip_bg">#CCFFFFFF</color>
+    <color name="glacial_surface_popup">#FCFFFFFF</color>
+    <color name="glacial_surface_drawer">#F5F2F7FD</color>
+    <color name="glacial_surface_bar">#F2F0F6FC</color>
+
+    <color name="glacial_stroke_top">#F2FFFFFF</color>
+    <color name="glacial_stroke_subtle">#99CBDCEB</color>
+    <color name="glacial_divider">#99DCE7F3</color>
+
+    <color name="glacial_accent_primary">#1F6FEB</color>
+    <color name="glacial_accent_primary_end">#2D7FF9</color>
+    <color name="glacial_accent_secondary">#38BDF8</color>
+    <color name="glacial_accent_soft">#E5F1FF</color>
+    <color name="glacial_accent_soft_pressed">#CFE4FF</color>
+    <color name="glacial_accent_on_primary">#FFFFFF</color>
+
+    <color name="glacial_text_primary">#0F172A</color>
+    <color name="glacial_text_secondary">#5B6B82</color>
+    <color name="glacial_text_tertiary">#7B8CA3</color>
+
+    <color name="glacial_track_bg">#DCE7F5</color>
+    <color name="glacial_pdf_viewer_bg">#DCE8F6</color>
+
+    <color name="glacial_folder_top">#60A5FA</color>
+    <color name="glacial_folder_bottom">#2563EB</color>
+    <color name="glacial_folder_tab">#3B82F6</color>
+
+    <color name="glacial_badge_pdf">#EF5350</color>
+    <color name="glacial_badge_apk">#22C55E</color>
+    <color name="glacial_badge_zip">#F59E0B</color>
+    <color name="glacial_badge_code">#6366F1</color>
+</resources>

@@ -51,6 +51,7 @@
         android:fullBackupContent="true"
         android:icon="@mipmap/launcher_icon"
         android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
         android:networkSecurityConfig="@xml/netework_security_config"
         android:requestLegacyExternalStorage="true"
         android:requestRawExternalStorageAccess="true"
@@ -317,6 +318,47 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="*/*" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="me.zhanghai.android.files.recyclebin.RecycleBinActivity"
+            android:label="@string/recycle_bin_title"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
+            android:name="me.zhanghai.android.files.storageanalysis.StorageAnalysisActivity"
+            android:label="@string/storage_analysis_title"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
+            android:name="me.zhanghai.android.files.httpserver.HttpServerActivity"
+            android:label="@string/http_server_title"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
+            android:name="me.zhanghai.android.files.category.CategoryBrowserActivity"
+            android:label="@string/category_browser_title"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity
+            android:name="me.zhanghai.android.files.viewer.pdf.PdfViewerActivity"
+            android:exported="true"
+            android:label="@string/pdf_viewer_title"
+            android:theme="@style/Theme.MaterialFiles">
+            <intent-filter tools:ignore="AppLinkUrlError">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/pdf" />
+            </intent-filter>
         </activity>
 
         <activity
@@ -368,6 +410,14 @@
         </service>
 
         <service
+            android:name="me.zhanghai.android.files.httpserver.HttpServerService"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="This is a generic file manager app offering a local-network HTTP Web file transfer server, and users expect it to keep serving files on their local Wi-Fi network in the background until manually stopped." />
+        </service>
+
+        <service
             android:name="me.zhanghai.android.files.ftpserver.FtpServerTileService"
             android:exported="true"
             android:icon="@drawable/shared_directory_icon_white_24dp"
@@ -393,19 +443,14 @@
 
         <provider
             android:name="me.zhanghai.android.files.app.AppProvider"
-            android:authorities="@string/app_provider_authority"
+            android:authorities="${applicationId}.app_provider"
             android:exported="false" />
 
         <provider
             android:name="me.zhanghai.android.files.file.FileProvider"
-            android:authorities="@string/file_provider_authority"
+            android:authorities="${applicationId}.file_provider"
             android:exported="false"
             android:grantUriPermissions="true" />
-
-        <provider
-            android:name="com.google.firebase.provider.FirebaseInitProvider"
-            android:authorities="${applicationId}.firebaseinitprovider"
-            tools:node="remove" />
 
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
@@ -418,5 +463,7 @@
         <receiver android:name="me.zhanghai.android.files.filejob.FileJobReceiver" />
 
         <receiver android:name="me.zhanghai.android.files.ftpserver.FtpServerReceiver" />
+
+        <receiver android:name="me.zhanghai.android.files.httpserver.HttpServerReceiver" />
     </application>
 </manifest>

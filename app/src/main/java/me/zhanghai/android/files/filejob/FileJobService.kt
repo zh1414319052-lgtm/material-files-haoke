@@ -11,6 +11,7 @@ import android.content.Intent
 import android.os.IBinder
 import androidx.annotation.MainThread
 import java8.nio.file.Path
+import me.zhanghai.android.files.app.AppLocaleHelper
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixGroup
@@ -31,6 +32,10 @@ class FileJobService : Service() {
     private val executorService = Executors.newCachedThreadPool()
 
     private val runningJobs = mutableMapOf<FileJob, Future<*>>()
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocaleHelper.wrapContext(newBase))
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -151,12 +156,20 @@ class FileJobService : Service() {
             startJob(RenameFileJob(path, newName), context)
         }
 
+        fun batchRename(renames: List<Pair<Path, String>>, context: Context) {
+            startJob(BatchRenameFileJob(renames), context)
+        }
+
         fun restoreSeLinuxContext(path: Path, recursive: Boolean, context: Context) {
             startJob(RestoreFileSeLinuxContextJob(path, recursive), context)
         }
 
         fun save(source: Path, target: Path, context: Context) {
             startJob(SaveFileJob(source, target), context)
+        }
+
+        fun saveMultiple(sources: List<Path>, targetDirectory: Path, context: Context) {
+            startJob(SaveMultipleFilesJob(sources, targetDirectory), context)
         }
 
         fun setGroup(path: Path, group: PosixGroup, recursive: Boolean, context: Context) {

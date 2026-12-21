@@ -40,37 +40,40 @@ internal object ForeignCopyMove {
         }
         when {
             sourceAttributes.isRegularFile -> {
-                if (copyOptions.replaceExisting) {
-                    target.deleteIfExists()
-                }
                 val openOptions = if (copyOptions.noFollowLinks) {
                     arrayOf(LinkOption.NOFOLLOW_LINKS)
                 } else {
                     emptyArray()
                 }
+                // Open the source before deleting the target so saving/copying a file onto itself
+                // via another provider (e.g. content:// -> local file) keeps the underlying inode
+                // alive until the copy completes, and unreadable sources never wipe existing targets.
                 source.newInputStream(*openOptions).use { inputStream ->
+                    if (copyOptions.replaceExisting) {
+                        target.deleteIfExists()
+                    }
                     val outputStream = target.newOutputStream(
                         StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE
                     )
                     var successful = false
                     try {
-                        inputStream.copyTo(
-                            outputStream, copyOptions.progressIntervalMillis,
-                            copyOptions.progressListener
-                        )
+                        try {
+                            inputStream.copyTo(
+                                outputStream, copyOptions.progressIntervalMillis,
+                                copyOptions.progressListener
+                            )
+                        } finally {
+                            outputStream.close()
+                        }
                         successful = true
                     } finally {
-                        try {
-                            outputStream.close()
-                        } finally {
-                            if (!successful) {
-                                try {
-                                    target.deleteIfExists()
-                                } catch (e: IOException) {
-                                    e.printStackTrace()
-                                } catch (e: UnsupportedOperationException) {
-                                    e.printStackTrace()
-                                }
+                        if (!successful) {
+                            try {
+                                target.deleteIfExists()
+                            } catch (e: IOException) {
+                                e.printStackTrace()
+                            } catch (e: UnsupportedOperationException) {
+                                e.printStackTrace()
                             }
                         }
                     }

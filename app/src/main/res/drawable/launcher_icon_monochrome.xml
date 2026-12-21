@@ -1,18 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <!--
-  ~ Copyright (c) 2022 Hai Zhang <dreaming.in.code.zh@gmail.com>
+  ~ Copyright (c) 2026 Haoke Community Optimization (based on Material Files by Hai Zhang)
   ~ All Rights Reserved.
   -->
 
 <vector
     xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="90dp"
-    android:height="90dp"
-    android:viewportWidth="90"
-    android:viewportHeight="90">
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
 
+    <!-- Centered 48dp silhouette inside 108dp adaptive icon safe zone (44.4% width) -->
+    <!-- Back folder shell with top-left tab -->
     <path
         android:fillColor="@android:color/white"
-        android:pathData="m 40.472,35.4 3.2,3.2 H 57.8 v 16 H 32.2 V 35.4 h 8.272 M 41.8,32.2 h -9.6 c -1.76,0 -3.184,1.44 -3.184,3.2 L 29,54.6 c 0,1.76 1.44,3.2 3.2,3.2 h 25.6 c 1.76,0 3.2,-1.44 3.2,-3.2 v -16 c 0,-1.76 -1.44,-3.2 -3.2,-3.2 H 45 Z" />
+        android:fillAlpha="0.82"
+        android:pathData="M30,39.5 C30,36.2 32.7,33.5 36,33.5 L47.2,33.5 C49.1,33.5 50.8,34.4 51.9,35.9 L54.2,39 L72,39 C75.3,39 78,41.7 78,45 L78,49 L30,49 Z" />
+
+    <!-- Front folded frosted folder body with subtle top-right page fold notch -->
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M30,46.5 C30,43.8 32.2,41.5 35,41.5 L67.8,41.5 L78,51.7 L78,68.5 C78,71.8 75.3,74.5 72,74.5 L36,74.5 C32.7,74.5 30,71.8 30,68.5 Z M67,44.2 L67,50.5 C67,51.6 67.9,52.5 69,52.5 L75.3,52.5 Z" />
 </vector>

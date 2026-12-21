@@ -16,6 +16,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.os.StatFs
 import android.text.TextUtils
 import android.view.KeyCharacterMap
 import android.view.KeyEvent
@@ -45,6 +46,7 @@ import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -52,10 +54,14 @@ import com.leinardi.android.speeddial.SpeedDialView
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.app.clipboardManager
+import me.zhanghai.android.files.category.CategoryBrowserActivity
 import me.zhanghai.android.files.compat.checkSelfPermissionCompat
 import me.zhanghai.android.files.compat.setGroupDividerEnabledCompat
 import me.zhanghai.android.files.databinding.FileListFragmentAppBarIncludeBinding
@@ -66,15 +72,18 @@ import me.zhanghai.android.files.databinding.FileListFragmentIncludeBinding
 import me.zhanghai.android.files.databinding.FileListFragmentSpeedDialIncludeBinding
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.asMimeTypeOrNull
 import me.zhanghai.android.files.file.extension
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.file.isImage
+import me.zhanghai.android.files.fileaction.ShizukuApkInstaller
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.FileSortOptions.By
 import me.zhanghai.android.files.filelist.FileSortOptions.Order
 import me.zhanghai.android.files.fileproperties.FilePropertiesDialogFragment
+import me.zhanghai.android.files.httpserver.HttpServerActivity
 import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.navigation.BookmarkDirectory
 import me.zhanghai.android.files.navigation.NavigationFragment
@@ -82,12 +91,16 @@ import me.zhanghai.android.files.navigation.NavigationRootMapLiveData
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.recyclebin.RecycleBinActivity
+import me.zhanghai.android.files.recyclebin.RecycleBinManager
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.storageanalysis.StorageAnalysisActivity
 import me.zhanghai.android.files.terminal.Terminal
 import me.zhanghai.android.files.ui.AppBarLayoutExpandHackListener
 import me.zhanghai.android.files.ui.CoordinatorAppBarLayout
 import me.zhanghai.android.files.ui.DrawerLayoutOnBackPressedCallback
 import me.zhanghai.android.files.ui.FixQueryChangeSearchView
+import me.zhanghai.android.files.ui.GlacialListDividerDecoration
 import me.zhanghai.android.files.ui.OverlayToolbarActionMode
 import me.zhanghai.android.files.ui.PersistentBarLayout
 import me.zhanghai.android.files.ui.PersistentBarLayoutToolbarActionMode
@@ -96,6 +109,9 @@ import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.ui.SpeedDialViewOnBackPressedCallback
 import me.zhanghai.android.files.ui.ThemedFastScroller
 import me.zhanghai.android.files.ui.ToolbarActionMode
+import me.zhanghai.android.files.ui.animateGlacialProgress
+import me.zhanghai.android.files.ui.attachGlacialPressFeedback
+import me.zhanghai.android.files.update.HaokeUpdateManager
 import me.zhanghai.android.files.util.DebouncedRunnable
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
@@ -131,13 +147,15 @@ import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.util.viewModels
 import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
+import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 
 class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.Listener,
     ConfirmReplaceFileDialogFragment.Listener, OpenApkDialogFragment.Listener,
     ConfirmDeleteFilesDialogFragment.Listener, CreateArchiveDialogFragment.Listener,
-    RenameFileDialogFragment.Listener, CreateFileDialogFragment.Listener,
-    CreateDirectoryDialogFragment.Listener, NavigateToPathDialogFragment.Listener,
-    NavigationFragment.Listener, ShowRequestAllFilesAccessRationaleDialogFragment.Listener,
+    RenameFileDialogFragment.Listener, BatchRenameDialogFragment.Listener,
+    CreateFileDialogFragment.Listener, CreateDirectoryDialogFragment.Listener,
+    NavigateToPathDialogFragment.Listener, NavigationFragment.Listener,
+    ShowRequestAllFilesAccessRationaleDialogFragment.Listener,
     ShowRequestNotificationPermissionRationaleDialogFragment.Listener,
     ShowRequestNotificationPermissionInSettingsRationaleDialogFragment.Listener,
     ShowRequestStoragePermissionRationaleDialogFragment.Listener,
@@ -181,7 +199,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private lateinit var adapter: FileListAdapter
 
-    private val debouncedSearchRunnable = DebouncedRunnable(Handler(Looper.getMainLooper()), 1000) {
+    private val debouncedSearchRunnable = DebouncedRunnable(Handler(Looper.getMainLooper()), 300) {
         if (!isResumed || !viewModel.isSearchViewExpanded) {
             return@DebouncedRunnable
         }
@@ -234,6 +252,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         binding.appBarLayout.syncBackgroundColorTo(binding.overlayToolbar)
         binding.breadcrumbLayout.setListener(this)
+        setUpGlacialHeroCard()
         if (!(activity.hasSw600Dp && activity.isOrientationLandscape)) {
             binding.swipeRefreshLayout.setProgressViewEndTarget(
                 true, binding.swipeRefreshLayout.progressViewEndOffset
@@ -241,7 +260,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         binding.swipeRefreshLayout.setOnRefreshListener { this.refresh() }
         layoutManager = GridLayoutManager(activity, 1)
+        binding.recyclerView.setHasFixedSize(true)
         binding.recyclerView.layoutManager = layoutManager
+        binding.recyclerView.addItemDecoration(GlacialListDividerDecoration(activity))
         adapter = FileListAdapter(this)
         binding.recyclerView.adapter = adapter
         val fastScroller = ThemedFastScroller.create(binding.recyclerView)
@@ -364,6 +385,15 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         viewModel.selectedFilesLiveData.observe(viewLifecycleOwner) { onSelectedFilesChanged(it) }
         viewModel.pasteStateLiveData.observe(viewLifecycleOwner) { onPasteStateChanged(it) }
         Settings.FILE_NAME_ELLIPSIZE.observe(viewLifecycleOwner) { onFileNameEllipsizeChanged(it) }
+        Settings.FILE_LIST_COMPACT_MODE.observe(viewLifecycleOwner) {
+            adapter.compactMode = it
+        }
+        Settings.FILE_LIST_SHOW_DIRECTORY_ITEM_COUNT.observe(viewLifecycleOwner) {
+            adapter.showDirectoryItemCount = it
+        }
+        Settings.FILE_LIST_GRID_COLUMNS.observe(viewLifecycleOwner) {
+            updateSpanCount()
+        }
         viewModel.fileListLiveData.observe(viewLifecycleOwner) { onFileListChanged(it) }
         Settings.FILE_LIST_SHOW_HIDDEN_FILES.observe(viewLifecycleOwner) {
             onShowHiddenFilesChanged(it)
@@ -379,6 +409,22 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (!viewModel.isStorageAccessRequested) {
             ensureNotificationPermission()
         }
+        refreshGlacialHeroStorageCard()
+        syncHaokeUpdateLifecycle(isResumedForeground = true)
+    }
+
+    override fun onPause() {
+        syncHaokeUpdateLifecycle(isResumedForeground = false)
+        super.onPause()
+    }
+
+    private fun syncHaokeUpdateLifecycle(isResumedForeground: Boolean) {
+        val activity = activity as? AppCompatActivity ?: return
+        val canPrompt = isResumedForeground &&
+            viewModel.pickOptions == null &&
+            !viewModel.isSearchViewExpanded &&
+            (!this::overlayActionMode.isInitialized || !overlayActionMode.isActive)
+        HaokeUpdateManager.onHomeForegroundChanged(activity, canPrompt)
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -580,10 +626,71 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private fun onCurrentPathChanged(path: Path) {
         updateOverlayToolbar()
         updateBottomToolbar()
+        refreshGlacialHeroStorageCard(path)
     }
 
     private fun onSearchViewExpandedChanged(expanded: Boolean) {
         updateViewSortMenuItems()
+        updateGlacialHeroCardVisibility()
+    }
+
+    private fun setUpGlacialHeroCard() {
+        binding.quickTileCategories.apply {
+            attachGlacialPressFeedback()
+            setOnClickListener { startActivitySafe(CategoryBrowserActivity::class.createIntent()) }
+        }
+        binding.quickTileAnalysis.apply {
+            attachGlacialPressFeedback()
+            setOnClickListener { startActivitySafe(StorageAnalysisActivity::class.createIntent()) }
+        }
+        binding.quickTileHttp.apply {
+            attachGlacialPressFeedback()
+            setOnClickListener { startActivitySafe(HttpServerActivity::class.createIntent()) }
+        }
+        binding.quickTileRecycle.apply {
+            attachGlacialPressFeedback()
+            setOnClickListener { startActivitySafe(RecycleBinActivity::class.createIntent()) }
+        }
+        updateGlacialHeroCardVisibility()
+        refreshGlacialHeroStorageCard()
+    }
+
+    private fun updateGlacialHeroCardVisibility() {
+        binding.glacialHeroCard.isVisible =
+            !viewModel.isSearchViewExpanded && viewModel.pickOptions == null
+    }
+
+    private fun refreshGlacialHeroStorageCard(path: Path? = viewModel.currentPathLiveData.value) {
+        if (!this::binding.isInitialized || !binding.glacialHeroCard.isVisible) {
+            return
+        }
+        val targetPath = path?.takeIf { it.isLinuxPath }?.toFile()?.path
+            ?: Environment.getExternalStorageDirectory().path
+        viewLifecycleOwner.lifecycleScope.launch {
+            val stats = withContext(Dispatchers.IO) {
+                try {
+                    val statFs = StatFs(targetPath)
+                    val total = statFs.totalBytes
+                    val avail = statFs.availableBytes
+                    if (total > 0L) (total - avail).coerceAtLeast(0L) to total else null
+                } catch (_: Exception) {
+                    null
+                }
+            }
+            if (!isAdded || stats == null) {
+                return@launch
+            }
+            val (used, total) = stats
+            val ctx = requireContext()
+            val usedText = used.asFileSize().formatHumanReadable(ctx)
+            val totalText = total.asFileSize().formatHumanReadable(ctx)
+            binding.storageCardUsage.text =
+                getString(R.string.glacial_storage_usage_format, usedText, totalText)
+            val permille = ((used.toDouble() / total.toDouble()) * 1000.0)
+                .roundToInt()
+                .coerceIn(0, 1000)
+            binding.storageCardProgress.animateGlacialProgress(permille)
+        }
     }
 
     private fun onFileListChanged(stateful: Stateful<List<FileItem>>) {
@@ -657,13 +764,18 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         layoutManager.spanCount = when (viewModel.viewType) {
             FileViewType.LIST -> 1
             FileViewType.GRID -> {
-                var widthDp = resources.configuration.screenWidthDp
-                val persistentDrawerLayout = binding.persistentDrawerLayout
-                if (persistentDrawerLayout != null &&
-                    persistentDrawerLayout.isDrawerOpen(GravityCompat.START)) {
-                    widthDp -= getDimensionDp(R.dimen.navigation_max_width).roundToInt()
+                val configured = Settings.FILE_LIST_GRID_COLUMNS.valueCompat.toIntOrNull()
+                if (configured != null && configured in 2..4) {
+                    configured
+                } else {
+                    var widthDp = resources.configuration.screenWidthDp
+                    val persistentDrawerLayout = binding.persistentDrawerLayout
+                    if (persistentDrawerLayout != null &&
+                        persistentDrawerLayout.isDrawerOpen(GravityCompat.START)) {
+                        widthDp -= getDimensionDp(R.dimen.navigation_max_width).roundToInt()
+                    }
+                    (widthDp / 180).coerceAtLeast(2)
                 }
-                (widthDp / 180).coerceAtLeast(2)
             }
         }
     }
@@ -797,6 +909,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         updateSelectAllMenuItem()
         updateOverlayToolbar()
         updateBottomToolbar()
+        updateGlacialHeroCardVisibility()
         adapter.pickOptions = pickOptions
     }
 
@@ -866,6 +979,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             menu.findItem(R.id.action_open).isVisible = isOpen
             menu.findItem(R.id.action_create).isVisible = !isOpen
+            menu.findItem(R.id.action_select_range)?.isVisible =
+                pickOptions.allowMultiple && files.size >= 2
             menu.findItem(R.id.action_select_all).isVisible = pickOptions.allowMultiple
         } else {
             overlayActionMode.title = getString(R.string.file_list_select_title_format, files.size)
@@ -894,6 +1009,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             menu.findItem(R.id.action_extract).isVisible = areAllFilesArchiveFiles
             val isCurrentPathReadOnly = viewModel.currentPath.fileSystem.isReadOnly
             menu.findItem(R.id.action_archive).isVisible = !isCurrentPathReadOnly
+            menu.findItem(R.id.action_batch_rename)?.isVisible =
+                !isAnyFileReadOnly && files.size >= 2
+            menu.findItem(R.id.action_select_range)?.isVisible = files.size >= 2
         }
         if (!overlayActionMode.isActive) {
             binding.appBarLayout.setExpanded(true)
@@ -947,6 +1065,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                 shareFiles(viewModel.selectedFiles)
                 true
             }
+            R.id.action_batch_rename -> {
+                BatchRenameDialogFragment.show(viewModel.selectedFiles, this)
+                true
+            }
+            R.id.action_select_range -> {
+                adapter.selectRangeFiles()
+                true
+            }
             R.id.action_select_all -> {
                 selectAllFiles()
                 true
@@ -990,6 +1116,38 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     override fun deleteFiles(files: FileItemSet) {
         FileJobService.delete(makePathListForJob(files), requireContext())
         viewModel.selectFiles(files, false)
+    }
+
+    override fun moveToRecycleBin(files: FileItemSet) {
+        val paths = makePathListForJob(files)
+        val appContext = requireContext().applicationContext
+        viewModel.selectFiles(files, false)
+        viewLifecycleOwner.lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                RecycleBinManager.moveToRecycleBin(paths)
+            }
+            if (result.succeededCount > 0) {
+                showToast(
+                    appContext.getString(
+                        R.string.recycle_bin_moved_format, result.succeededCount
+                    )
+                )
+            }
+            if (result.failedNames.isNotEmpty()) {
+                showToast(
+                    appContext.getString(
+                        R.string.recycle_bin_move_failed_format,
+                        result.failedNames.joinToString(", ")
+                    )
+                )
+            }
+            refresh()
+        }
+    }
+
+    override fun batchRenameFiles(renames: List<Pair<Path, String>>) {
+        FileJobService.batchRename(renames, requireContext())
+        viewModel.clearSelectedFiles()
     }
 
     private fun extractFiles(files: FileItemSet) {
@@ -1211,7 +1369,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             return
         }
-        if (file.mimeType.isApk) {
+        if (file.mimeType.isApk || file.isSplitApkArchive) {
             openApk(file)
             return
         }
@@ -1223,6 +1381,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun openApk(file: FileItem) {
+        if (file.isSplitApkArchive) {
+            OpenApkDialogFragment.show(file, this)
+            return
+        }
         if (!file.isListable) {
             installApk(file)
             return
@@ -1235,6 +1397,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     override fun installApk(file: FileItem) {
+        if (Settings.USE_SHIZUKU_APK_INSTALLER.valueCompat && ShizukuApkInstaller.isAvailable()) {
+            installApkWithShizuku(file)
+        } else {
+            installApkWithSystem(file)
+        }
+    }
+
+    override fun installApkWithSystem(file: FileItem) {
         val path = file.path
         val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             if (!path.isArchivePath) path.fileProviderUri else null
@@ -1246,6 +1416,15 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             startActivitySafe(uri.createInstallPackageIntent())
         } else {
             FileJobService.installApk(path, requireContext())
+        }
+    }
+
+    override fun installApkWithShizuku(file: FileItem) {
+        val appContext = requireContext().applicationContext
+        showToast(getString(R.string.shizuku_apk_installer_installing, file.name))
+        viewLifecycleOwner.lifecycleScope.launch {
+            val result = ShizukuApkInstaller.install(appContext, file.path)
+            showToast(result.message)
         }
     }
 
@@ -1262,6 +1441,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val mimeType = file.mimeType
         if (path.isArchivePath) {
             FileJobService.open(path, mimeType, withChooser, requireContext())
+        } else if (!withChooser && mimeType == MimeType.PDF) {
+            val intent = Intent(requireContext(), PdfViewerActivity::class.java).apply {
+                data = path.fileProviderUri
+                extraPath = path
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivitySafe(intent)
         } else {
             val intent = path.fileProviderUri.createViewIntent(mimeType)
                 .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
@@ -1661,6 +1847,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val appBarLayout: CoordinatorAppBarLayout,
         val toolbar: Toolbar,
         val overlayToolbar: Toolbar,
+        val glacialHeroCard: View,
+        val storageCardTitle: TextView,
+        val storageCardUsage: TextView,
+        val storageCardProgress: ProgressBar,
+        val quickTileCategories: View,
+        val quickTileAnalysis: View,
+        val quickTileHttp: View,
+        val quickTileRecycle: View,
         val breadcrumbLayout: BreadcrumbLayout,
         val contentLayout: ViewGroup,
         val progress: ProgressBar,
@@ -1690,6 +1884,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     bindingRoot, includeBinding.drawerLayout, includeBinding.persistentDrawerLayout,
                     includeBinding.persistentBarLayout, appBarBinding.appBarLayout,
                     appBarBinding.toolbar, appBarBinding.overlayToolbar,
+                    appBarBinding.glacialHeroCard, appBarBinding.storageCardTitle,
+                    appBarBinding.storageCardUsage, appBarBinding.storageCardProgress,
+                    appBarBinding.quickTileCategories, appBarBinding.quickTileAnalysis,
+                    appBarBinding.quickTileHttp, appBarBinding.quickTileRecycle,
                     appBarBinding.breadcrumbLayout, contentBinding.contentLayout,
                     contentBinding.progress, contentBinding.errorText, contentBinding.emptyView,
                     contentBinding.swipeRefreshLayout, contentBinding.recyclerView,

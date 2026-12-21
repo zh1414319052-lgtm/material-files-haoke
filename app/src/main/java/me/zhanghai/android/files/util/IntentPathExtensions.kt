@@ -38,14 +38,20 @@ var Intent.extraPath: Path?
     }
 
 val Intent.saveAsPath: Path?
+    get() = saveAsPaths.firstOrNull()
+
+val Intent.saveAsPaths: List<Path>
     get() {
-        val uri =
-            when (action) {
-                Intent.ACTION_VIEW -> data
-                Intent.ACTION_SEND -> getParcelableExtraSafe(Intent.EXTRA_STREAM) as? Uri
-                else -> null
+        val uris: List<Uri> = when (action) {
+            Intent.ACTION_VIEW -> listOfNotNull(data)
+            Intent.ACTION_SEND -> listOfNotNull(getParcelableExtraSafe(Intent.EXTRA_STREAM))
+            Intent.ACTION_SEND_MULTIPLE -> {
+                @Suppress("DEPRECATION")
+                getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty()
             }
-        return uri?.toPathOrNull()
+            else -> emptyList()
+        }
+        return uris.mapNotNull { it.toPathOrNull() }
     }
 
 private fun Uri.toPathOrNull(): Path? =

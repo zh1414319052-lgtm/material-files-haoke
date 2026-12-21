@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Glacial Frosted Glass Design Tokens (Dark Mode - Obsidian Glacier)
+  -->
+<resources>
+    <color name="glacial_bg_top">#0B1526</color>
+    <color name="glacial_bg_mid">#0F1B2E</color>
+    <color name="glacial_bg_bottom">#0C192A</color>
+    <color name="glacial_bg_solid">#0D1726</color>
+
+    <color name="glacial_surface_glass">#CC162438</color>
+    <color name="glacial_surface_glass_strong">#EB132033</color>
+    <color name="glacial_surface_tile">#D91B2C44</color>
+    <color name="glacial_surface_chip_bg">#CC192A42</color>
+    <color name="glacial_surface_popup">#FA172438</color>
+    <color name="glacial_surface_drawer">#F5101C2E</color>
+    <color name="glacial_surface_bar">#F2111E32</color>
+
+    <color name="glacial_stroke_top">#33FFFFFF</color>
+    <color name="glacial_stroke_subtle">#4D3B82F6</color>
+    <color name="glacial_divider">#2E64748B</color>
+
+    <color name="glacial_accent_primary">#3B82F6</color>
+    <color name="glacial_accent_primary_end">#60A5FA</color>
+    <color name="glacial_accent_secondary">#38BDF8</color>
+    <color name="glacial_accent_soft">#2B3B82F6</color>
+    <color name="glacial_accent_soft_pressed">#443B82F6</color>
+    <color name="glacial_accent_on_primary">#FFFFFF</color>
+
+    <color name="glacial_text_primary">#F1F5F9</color>
+    <color name="glacial_text_secondary">#94A3B8</color>
+    <color name="glacial_text_tertiary">#64748B</color>
+
+    <color name="glacial_track_bg">#24344D</color>
+    <color name="glacial_pdf_viewer_bg">#0B1320</color>
+
+    <color name="glacial_folder_top">#60A5FA</color>
+    <color name="glacial_folder_bottom">#2563EB</color>
+    <color name="glacial_folder_tab">#3B82F6</color>
+
+    <color name="glacial_badge_pdf">#F87171</color>
+    <color name="glacial_badge_apk">#4ADE80</color>
+    <color name="glacial_badge_zip">#FBBF24</color>
+    <color name="glacial_badge_code">#818CF8</color>
+</resources>

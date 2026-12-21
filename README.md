@@ -1,82 +1,63 @@
-# Material Files
+# 质感文件（Material Files）浩科社区版
 
-[本文中文版](README_zh-CN.md)
+> 基于 [Hai Zhang / Material Files](https://github.com/zhanghai/MaterialFiles)（`GPL-3.0`）二次优化的开源 Android 文件管理器。  
+> 官方网站与安装包发布页：[浩科工具站（haoke.org）](https://haoke.org)
 
-[![Android CI status](https://github.com/zhanghai/MaterialFiles/workflows/Android%20CI/badge.svg)](https://github.com/zhanghai/MaterialFiles/actions) [![GitHub release](https://img.shields.io/github/v/release/zhanghai/MaterialFiles)](https://github.com/zhanghai/MaterialFiles/releases) [![License](https://img.shields.io/github/license/zhanghai/MaterialFiles?color=blue)](LICENSE)
+---
 
-An open source Material Design file manager, for Android 5.0+.
+## 版本信息 / Version Info
 
-[<img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" width="240">](https://play.google.com/store/apps/details?id=me.zhanghai.android.files) [<img alt="Get it on F-Droid" src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" width="240">](https://f-droid.org/packages/me.zhanghai.android.files) [<img alt="Get it on GitHub" src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" width="240">](https://github.com/zhanghai/MaterialFiles/releases/latest/download/app-release-universal.apk)
+- **版本 / Version**：`1.7.5-haoke.2`（`versionCode: 42`）
+- **应用包名 / Application ID**：`me.zhanghai.android.files.haoke`
+- **开源协议 / License**：[GNU General Public License v3.0 (GPL-3.0)](./LICENSE)
+- **上游基线 / Upstream Baseline**：`zhanghai/MaterialFiles` `v1.7.5` (`93c333960aa897836ba3f215a19d0cb0de494db1`)
 
-[Help translation on Transifex](https://www.transifex.com/zhanghai/MaterialFiles/) ([Search Android & GNOME translations](https://translations.zhanghai.me/), [Microsoft language resources](https://learn.microsoft.com/en-us/globalization/reference/microsoft-language-resources), [MIME type translations](https://gitlab.freedesktop.org/xdg/shared-mime-info/-/tree/master/po))
+---
 
-## Preview
+## 本版优化与新增功能 / Highlights
 
-<p><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="32%" /> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="32%" /> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="32%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="32%" /> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="32%" /> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="32%" /></p>
+### 1. 冰川玻璃 · 通透拟态风全量界面重塑（Glacial Frosted Glass UI）
+- **全新视觉语言与双模式适配**：浅色冰川通透渐变画布（`#DCEBFA -> #F2F6FC -> #E4F1F8`）配高对比度暗夜冰川深色主题（`values-night`），同步修复 `AppLocaleHelper` 上下文包装以避免冻结暗黑模式切换，并解除 Android 12+ 壁纸莫奈取色对品牌钴蓝的污染。
+- **首页冰川存储与快捷工具卡**：集成异步 `StatFs` 实时容量进度条与四大高频工具入口（分类与最近、空间分析、网页快传、回收站），支持随文件列表向上滑动自然收起，兼顾颜值与大屏浏览空间。
+- **全量弹窗、菜单与子页面统一**：统一面包屑钴蓝高亮胶囊、毛玻璃列表容器、光泽矢量文件夹与文件角标、高不透明防透字弹窗/溢出菜单及悬浮新建按钮，并覆盖分类浏览、空间分析、回收站、网页快传、PDF 阅读器、文本编辑器、设置与关于页。
+- **全新同风格自适应应用图标**：重绘冰川玻璃透明渐变文件夹图标（Adaptive Icon 108dp 安全区居中 + 渐变背景 + Monochrome 单色矢量 + 全密度传统图标）。
 
-## Features
+### 2. 12 项核心增强功能与稳定性修复
+- **安全回收站**：支持移至回收站、一键/单项还原、定时保留清理与彻底删除。
+- **局域网网页快传（HTTP）+ 二维码**：手机一键开启本地 HTTP 文件服务并生成扫码二维码，电脑浏览器免装客户端互传文件与新建目录。
+- **存储空间分析与清理**：目录占用可视化排行、可调阈值大文件扫描、基于三阶段 SHA-256 精确校验的重复文件检测与一键选中多余副本清理。
+- **分类与最近文件**：按最近 7 天、图片、视频、音频、文档、压缩包、安装包快速检索并定位目录。
+- **批量重命名 / 区间选择 / 目录项数 / 紧凑模式与网格列数**：大幅提升日常文件批处理与浏览效率。
+- **多文件另存为（`SEND_MULTIPLE`）**：支持从其他应用一次分享多个文件直接保存至指定目录。
+- **内置 PDF 阅读器**：基于系统 `PdfRenderer` 零三方大库实现流畅翻页与页码跳转。
+- **文本编辑器增强**：支持查找与替换（区分大小写、逐个/全部替换）、行号显示与自动换行开关。
+- **SMB / SFTP / 协议与上游缺陷修复**：修复 macOS SMB 签名 MIC 与 SMB3 加密回退、Windows NTFS Junction、SFTP 上传流水线、书签重命名/移动同步、弹窗输入法与流畅度问题。
+- **Shizuku 单包与分包安装**：支持 `.apk` / `.apks` / `.xapk` / `.apkm` 通过 Shizuku 静默安装。
 
-- Open source: Lightweight, clean and secure.
-- Material Design: Follows Material Design guidelines, with attention into details.
-- Breadcrumbs: Navigate in the filesystem with ease.
-- Root support: View and manage files with root access.
-- Archive support: View, extract and create common compressed files.
-- NAS support: View and manage files on FTP, SFTP, SMB and WebDAV servers.
-- Themes: Customizable UI colors, plus night mode with optional true black.
-- Linux-aware: Like [Nautilus](https://apps.gnome.org/Nautilus/), knows symbolic links, file permissions and SELinux context.
-- Robust: Uses Linux system calls under the hood, not yet another [`ls` parser](https://news.ycombinator.com/item?id=7994720).
-- Well-implemented: Built upon the right things, including [Java NIO2 File API](https://docs.oracle.com/javase/8/docs/api/java/nio/file/package-summary.html) and [LiveData](https://developer.android.com/topic/libraries/architecture/livedata).
+### 3. 语言策略、隐私纯净与签名更新校验
+- **语言优先双语机制**：中文系统环境一律显示简体中文「质感文件」，其余系统语言自动切换标准英文「Material Files」。
+- **零遥测与零广告**：完整剥离 Firebase 与 Crashlytics 依赖，无后台心跳、无设备画像收集。
+- **浩科签名更新检测（v2 Ed25519）**：仅在首页前台稳定停留或手动点击「关于 → 检查浩科版更新」时通过 HTTPS 请求 `haoke.org` 签名更新元数据，内置固定 Ed25519 公钥校验签名/产品/包名/渠道/证书指纹/有效期与防回滚检查点，仅在用户主动点击「查看更新」后跳转外部浏览器版本页，绝不后台静默下载或强制安装。
 
-## Why Material Files?
+---
 
-Because I like Material Design, and clean Material Design.
+## 构建说明 / Build from Source
 
-There are already a handful of powerful file managers, but most of them just aren't Material Design. And even among the ones with Material Design, they usually have various minor design flaws (layout, alignment, padding, icon, font, etc) across the app which makes me uncomfortable, while still being minor enough so that not everybody would care to fix it. So I had to create my own.
+需要 JDK 21 与 Android SDK（`compileSdk 37`、`buildToolsVersion 37.0.0`、`NDK 30.0.16248370`）：
 
-Because I want an open source file manager.
+```bash
+# 运行全部 JVM 单元测试
+./gradlew :app:testDebugUnitTest --no-daemon
 
-Most of the popular and reliable file managers are just closed source, and I sometimes use them to view and modify files that require root access. But deep down inside, I just feel uneasy with giving any closed source app the root access to my device. After all, that means giving literally full access to my device, which stays with me every day and stores my own information, and what apps do with such access merely depends on their good intent.
+# 构建 Debug QA 包
+./gradlew :app:assembleDebug --no-daemon
 
-Because I want a file manager that is implemented the right way.
+# 构建 Release 正式包（需通过环境变量提供 STORE_FILE / STORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD）
+./gradlew :app:assembleRelease --no-daemon
+```
 
-- This app implemented [Java NIO2 File API](https://docs.oracle.com/javase/8/docs/api/java/nio/file/package-summary.html) as its backend, instead of inventing a custom model for file information/operations, which often gets coupled with UI logic and grows into a mixture of everything ([example](https://github.com/TeamAmaze/AmazeFileManager/blob/master/app/src/main/java/com/amaze/filemanager/filesystem/HybridFile.java)). On the contrary, a decoupled backend allows cleaner code (which means less bugs), and easier addition of support for other file systems.
+---
 
-- This app doesn't use `java.io.File` or parse the output of `ls`, but built bindings to Linux syscalls to properly access the file system. `java.io.File` is an old API missing many features, and just can't handle things like symbolic links correctly, which is the reason why many people rather parse `ls` instead. However parsing the output `ls` is not only slow, but also [unreliable](https://news.ycombinator.com/item?id=7994720), which made [Cabinet](https://github.com/aminb/cabinet/blob/master/app/src/main/java/com/afollestad/cabinet/file/root/LsParser.java) broken on newer Android versions. By virtue of using Linux syscalls, this app is able to be fast and smooth, and handle advanced things like Linux permissions, symbolic links and even SELinux context. It can also handle file names with invalid UTF-8 encoding because paths are not naively stored as Java `String`s, which most file managers does and fails during file operation.
+## 开源归属与致谢 / Attribution & License
 
-- This app built its frontend upon modern `ViewModel` and `LiveData` which enables a clear code structure and support for rotation. It also properly handles things like errors during file operation, file conflicts and foreground/background state.
-
-In a word, this app tries to follow the best practices on Android and do the right thing, while keeping its source code clean and maintainable.
-
-Because I know people can do it right.
-
-[Nautilus](https://wiki.gnome.org/Apps/Files) is a beautifully-designed and user-friendly file manager on Linux desktop, and it's fully Linux-aware. [Phonograph](https://github.com/kabouzeid/Phonograph) is an open source Material Design music player app (which I've been using for years), and it has just the right Material Design and implementation.
-
-So, it's time for yet another Android file manager.
-
-## Inclusion in custom ROMs
-
-Thank you if you choose to include Material Files in your custom ROM! However since I've received several user complaints due to improper inclusion, I'd like to offer some suggestions on including this app properly for the good of end users:
-
-- Please don't replace the AOSP [DocumentsUI](https://android.googlesource.com/platform/packages/apps/DocumentsUI/) app with this app. This app is not designed to replace DocumentsUI and can't handle a number of functionalities in DocumentsUI - in fact, it relies on DocumentsUI to do things like granting external SD card access.
-
-- Please make sure this app can be uninstalled or at least disabled. Some users may not want this app for a variety of reasons, and get very upset when they can't remove it.
-
-- Please avoid conflict with the Play/F-Droid version of this app. App stores cannot update apps signed with a different certificate, so you can either ship an APK that's signed by me (or F-Droid) so that users will be able to update it on Play/F-Droid, or fork this project and rename the package name when you need to sign the APK with a different certificate and potentially making other changes.
-
-## License
-
-    Copyright (C) 2018 Hai Zhang
-
-    This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    This program is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+本项目基于 [Hai Zhang](https://github.com/zhanghai) 开发的开源项目 [Material Files](https://github.com/zhanghai/MaterialFiles) 进行二次开发与界面优化，遵循原项目的 **GNU General Public License v3.0 (GPL-3.0)** 协议发布。原始版权归原作者 Hai Zhang 所有，完整许可证正文见仓库根目录 [`LICENSE`](./LICENSE)。

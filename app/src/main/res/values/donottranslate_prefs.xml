@@ -82,4 +82,36 @@
     <bool name="pref_visible_show_pdf_thumbnail_pre_28">true</bool>
     <string name="pref_key_read_remote_files_for_thumbnail">key_read_remote_files_for_thumbnail</string>
     <bool name="pref_default_value_read_remote_files_for_thumbnail">true</bool>
+
+    <string name="pref_key_recycle_bin_enabled">key_recycle_bin_enabled</string>
+    <bool name="pref_default_value_recycle_bin_enabled">true</bool>
+    <string name="pref_key_recycle_bin_retention_days">key_recycle_bin_retention_days</string>
+    <integer name="pref_default_value_recycle_bin_retention_days">30</integer>
+
+    <string name="pref_key_http_server_port">key_http_server_port</string>
+    <integer name="pref_default_value_http_server_port">8080</integer>
+    <string name="pref_key_http_server_home_directory">key_http_server_home_directory</string>
+    <string name="pref_key_http_server_writable">key_http_server_writable</string>
+    <bool name="pref_default_value_http_server_writable">true</bool>
+
+    <string name="pref_key_file_list_compact_mode">key_file_list_compact_mode</string>
+    <bool name="pref_default_value_file_list_compact_mode">false</bool>
+    <string name="pref_key_file_list_grid_columns">key_file_list_grid_columns</string>
+    <string name="pref_default_value_file_list_grid_columns">0</string>
+    <string-array name="pref_entry_values_file_list_grid_columns">
+        <item>0</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
+    <string name="pref_key_file_list_show_directory_item_count">key_file_list_show_directory_item_count</string>
+    <bool name="pref_default_value_file_list_show_directory_item_count">true</bool>
+
+    <string name="pref_key_text_editor_show_line_numbers">key_text_editor_show_line_numbers</string>
+    <bool name="pref_default_value_text_editor_show_line_numbers">false</bool>
+    <string name="pref_key_text_editor_word_wrap">key_text_editor_word_wrap</string>
+    <bool name="pref_default_value_text_editor_word_wrap">true</bool>
+
+    <string name="pref_key_use_shizuku_apk_installer">key_use_shizuku_apk_installer</string>
+    <bool name="pref_default_value_use_shizuku_apk_installer">false</bool>
 </resources>

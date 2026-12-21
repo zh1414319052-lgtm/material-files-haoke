@@ -7,7 +7,7 @@
 
 <resources>
 
-    <style name="Platform.V23.Theme.MaterialFiles.Material3" parent="Theme.Material3.DynamicColors.DayNight.NoActionBar">
+    <style name="Platform.V23.Theme.MaterialFiles.Material3" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimaryDark">@color/system_window_scrim_material3</item>
         <item name="android:windowLightStatusBar">?isLightTheme</item>
     </style>
@@ -16,11 +16,36 @@
 
         <item name="actionBarTheme">@style/ThemeOverlay.MaterialFiles.ActionBar</item>
         <item name="actionBarPopupTheme">@style/ThemeOverlay.MaterialFiles.ActionBarPopup</item>
-        <item name="android:colorBackground">?colorSurface</item>
+        <item name="android:colorBackground">@color/glacial_bg_solid</item>
+        <item name="android:windowBackground">@drawable/bg_glacial_canvas</item>
         <item name="dropDownListViewStyle">@style/Widget.MaterialFiles.ListView.DropDown</item>
+        <item name="popupMenuStyle">@style/Widget.MaterialFiles.Glacial.PopupMenu</item>
+        <item name="android:popupMenuStyle">@style/Widget.MaterialFiles.Glacial.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.MaterialFiles.Glacial.PopupMenu</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.MaterialFiles.Glacial.AlertDialog</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.MaterialFiles.Glacial.AlertDialog</item>
         <!-- https://developer.android.com/training/tv/start/start#transition-color -->
         <item name="android:windowAllowEnterTransitionOverlap">true</item>
         <item name="android:windowAllowReturnTransitionOverlap">true</item>
+
+        <item name="colorPrimary">@color/glacial_accent_primary</item>
+        <item name="colorOnPrimary">@color/glacial_accent_on_primary</item>
+        <item name="colorPrimaryContainer">@color/glacial_accent_soft</item>
+        <item name="colorOnPrimaryContainer">@color/glacial_accent_primary</item>
+        <item name="colorSecondary">@color/glacial_accent_primary</item>
+        <item name="colorOnSecondary">@color/glacial_accent_on_primary</item>
+        <item name="colorSecondaryContainer">@color/glacial_accent_soft</item>
+        <item name="colorOnSecondaryContainer">@color/glacial_accent_primary</item>
+        <item name="colorSurface">@color/glacial_surface_popup</item>
+        <item name="colorSurfaceContainerLow">@color/glacial_surface_glass</item>
+        <item name="colorSurfaceContainer">@color/glacial_surface_glass_strong</item>
+        <item name="colorSurfaceContainerHigh">@color/glacial_surface_popup</item>
+        <item name="colorSurfaceContainerHighest">@color/glacial_surface_popup</item>
+        <item name="colorOnSurface">@color/glacial_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/glacial_text_secondary</item>
+        <item name="colorOutlineVariant">@color/glacial_stroke_subtle</item>
+        <item name="android:textColorPrimary">@color/glacial_text_primary</item>
+        <item name="android:textColorSecondary">@color/glacial_text_secondary</item>
 
         <item name="colorAccent">?colorPrimary</item>
         <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.MaterialFiles.Material3.SmallComponent</item>
@@ -40,7 +65,7 @@
         <item name="toolbarStyle">@style/Widget.MaterialFiles.Material3.Toolbar</item>
         <item name="minTouchTargetSize">0dp</item>
 
-        <item name="colorAppBarSurface">?colorSurface</item>
+        <item name="colorAppBarSurface">@android:color/transparent</item>
     </style>
     <style name="Theme.MaterialFiles.Material3" parent="Base.Theme.MaterialFiles.Material3" />
 

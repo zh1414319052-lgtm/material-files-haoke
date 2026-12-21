@@ -77,7 +77,8 @@ class CoordinatorAppBarLayout : FitsSystemWindowsAppBarLayout {
 
     private fun updateFirstChildClipBounds() {
         val firstChild = getChildAt(0) ?: return
-        tempClipBounds.set(0, -offset, firstChild.width, firstChild.height)
+        val top = (-offset).coerceIn(0, firstChild.height)
+        tempClipBounds.set(0, top, firstChild.width, firstChild.height)
         // Work around a bug before Android N that an empty clip bounds doesn't clip.
         // Making the clip bounds somewhere outside view bounds doesn't work, so as a hack we just
         // assume that the first child won't draw anything in its top-left pixel.

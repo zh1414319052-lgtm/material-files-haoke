@@ -13,6 +13,7 @@ import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.coil.initializeCoil
 import me.zhanghai.android.files.filejob.fileJobNotificationTemplate
 import me.zhanghai.android.files.ftpserver.ftpServerServiceNotificationTemplate
+import me.zhanghai.android.files.httpserver.httpServerServiceNotificationTemplate
 import me.zhanghai.android.files.hiddenapi.HiddenApi
 import me.zhanghai.android.files.provider.FileSystemProviders
 import me.zhanghai.android.files.settings.Settings
@@ -30,7 +31,7 @@ import me.zhanghai.android.files.provider.smb.client.Client as SmbClient
 import me.zhanghai.android.files.provider.webdav.client.Client as WebDavClient
 
 val appInitializers = listOf(
-    ::initializeFirebase,
+    ::initializeAppLocale,
     ::disableHiddenApiChecks,
     ::initializeWebViewDebugging,
     ::initializeCoil,
@@ -42,10 +43,10 @@ val appInitializers = listOf(
     ::createNotificationChannels
 )
 
-private fun initializeFirebase() {
-//#ifdef NONFREE
-    me.zhanghai.android.files.nonfree.FirebaseInitializer.initialize()
-//#endif
+private fun initializeAppLocale() {
+    AppLocaleHelper.initialize(application) {
+        createNotificationChannels()
+    }
 }
 
 private fun disableHiddenApiChecks() {
@@ -96,7 +97,8 @@ private fun createNotificationChannels() {
             listOf(
                 backgroundActivityStartNotificationTemplate.channelTemplate,
                 fileJobNotificationTemplate.channelTemplate,
-                ftpServerServiceNotificationTemplate.channelTemplate
+                ftpServerServiceNotificationTemplate.channelTemplate,
+                httpServerServiceNotificationTemplate.channelTemplate
             ).map { it.create(application) }
         )
     }

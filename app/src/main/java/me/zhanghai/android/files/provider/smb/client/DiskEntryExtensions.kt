@@ -18,9 +18,11 @@ private const val FSCTL_SET_REPARSE_POINT = 0x000900A4
 private const val FSCTL_GET_REPARSE_POINT = 0x000900A8
 
 // @see https://docs.microsoft.com/en-us/openspecs/windows_protocols/ms-fscc/c8e77b37-3909-4fe6-a4ea-2b9d423b1ee4
+private const val IO_REPARSE_TAG_MOUNT_POINT = 0xA0000003L
 private const val IO_REPARSE_TAG_SYMLINK = 0xA000000CL
 
-private const val PATH_BUFFER_OFFSET = 20
+private const val MOUNT_POINT_PATH_BUFFER_OFFSET = 16
+private const val SYMLINK_PATH_BUFFER_OFFSET = 20
 
 // @see https://docs.microsoft.com/en-us/openspecs/windows_protocols/ms-fscc/b41f1cbf-10df-4a47-98d4-1c52a833d913
 private const val SYMLINK_FLAG_RELATIVE = 0x00000001L
@@ -46,7 +48,7 @@ internal fun DiskEntry.getSymbolicLinkReparseData(): SymbolicLinkReparseData {
     return try {
         // ReparseTag (4 bytes)
         val reparseTag = buffer.readUInt32()
-        if (reparseTag != IO_REPARSE_TAG_SYMLINK) {
+        if (reparseTag != IO_REPARSE_TAG_SYMLINK && reparseTag != IO_REPARSE_TAG_MOUNT_POINT) {
             throw SMBApiException(
                 NtStatuses.STATUS_IO_REPARSE_TAG_MISMATCH, SMB2MessageCommandCode.SMB2_IOCTL, null
             )
@@ -63,14 +65,28 @@ internal fun DiskEntry.getSymbolicLinkReparseData(): SymbolicLinkReparseData {
         val printNameOffset = buffer.readUInt16()
         // PrintNameLength (2 bytes)
         val printNameLength = buffer.readUInt16()
-        // Flags (4 bytes)
-        val flags = buffer.readUInt32()
-        buffer.rpos(PATH_BUFFER_OFFSET + substituteNameOffset)
-        val substituteName = buffer.readString(Charsets.UTF_16LE, substituteNameLength / 2)
-        buffer.rpos(PATH_BUFFER_OFFSET + printNameOffset)
+        val pathBufferOffset: Int
+        val isRelative: Boolean
+        if (reparseTag == IO_REPARSE_TAG_SYMLINK) {
+            // Flags (4 bytes)
+            val flags = buffer.readUInt32()
+            pathBufferOffset = SYMLINK_PATH_BUFFER_OFFSET
+            isRelative = flags.hasBits(SYMLINK_FLAG_RELATIVE)
+        } else {
+            // [MS-FSCC] 2.1.2.5 Mount Point Reparse Data Buffer has no Flags field.
+            pathBufferOffset = MOUNT_POINT_PATH_BUFFER_OFFSET
+            isRelative = false
+        }
+        buffer.rpos(pathBufferOffset + substituteNameOffset)
+        val rawSubstituteName = buffer.readString(Charsets.UTF_16LE, substituteNameLength / 2)
+        buffer.rpos(pathBufferOffset + printNameOffset)
         val printName = buffer.readString(Charsets.UTF_16LE, printNameLength / 2)
-        val isRelative = flags.hasBits(SYMLINK_FLAG_RELATIVE)
-        SymbolicLinkReparseData(substituteName, printName, isRelative)
+        val substituteName = if (reparseTag == IO_REPARSE_TAG_MOUNT_POINT && printName.isNotEmpty()) {
+            printName
+        } else {
+            rawSubstituteName.removePrefix("\\??\\")
+        }
+        SymbolicLinkReparseData(substituteName, printName.ifEmpty { substituteName }, isRelative)
     } catch (e: Buffer.BufferException) {
         throw SMBRuntimeException(e)
     }

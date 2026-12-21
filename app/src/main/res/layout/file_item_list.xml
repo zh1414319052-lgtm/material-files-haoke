@@ -27,11 +27,11 @@
 
         <me.zhanghai.android.files.ui.DisabledAlphaImageView
             android:id="@+id/iconImage"
-            android:layout_width="@dimen/icon_size"
-            android:layout_height="@dimen/icon_size"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
             android:layout_gravity="center"
             android:duplicateParentState="true"
-            android:scaleType="centerCrop" />
+            android:scaleType="fitCenter" />
 
         <me.zhanghai.android.files.ui.DisabledAlphaImageView
             android:id="@+id/thumbnailImage"
@@ -80,19 +80,22 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:duplicateParentState="true"
+            android:fontFamily="sans-serif-medium"
             android:marqueeRepeatLimit="marquee_forever"
             android:singleLine="true"
-            android:textAppearance="?textAppearanceListItem" />
+            android:textColor="@color/glacial_text_primary"
+            android:textSize="14.5sp" />
 
         <me.zhanghai.android.files.ui.AutoGoneTextView
             android:id="@+id/descriptionText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="1.5dp"
             android:duplicateParentState="true"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textAppearance="?textAppearanceListItemSecondary"
-            android:textColor="?android:textColorSecondary" />
+            android:textColor="@color/glacial_text_secondary"
+            android:textSize="12sp" />
     </LinearLayout>
 
     <!--
@@ -110,5 +113,5 @@
         android:background="@null"
         android:foreground="@drawable/selectable_item_background_oval"
         android:src="@drawable/more_vertical_icon_white_24dp"
-        app:tint="?colorControlNormal" />
+        app:tint="@color/glacial_text_tertiary" />
 </me.zhanghai.android.files.ui.CheckableForegroundLinearLayout>

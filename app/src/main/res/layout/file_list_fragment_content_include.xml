@@ -2,6 +2,7 @@
 
 <!--
   ~ Copyright (c) 2018 Hai Zhang <dreaming.in.code.zh@gmail.com>
+  ~ Glacial Frosted Glass UI Redesign (c) 2026 Haoke Community Optimization
   ~ All Rights Reserved.
   -->
 
@@ -15,53 +16,68 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <ProgressBar
-            android:id="@+id/progress"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/errorText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:paddingTop="12dp"
-            android:paddingBottom="32dp"
-            android:drawablePadding="8dp"
-            android:gravity="center_horizontal"
-            android:textAppearance="?textAppearanceListItem"
-            android:visibility="gone"
-            app:drawableTopCompat="@drawable/error_icon_240dp" />
-
-        <TextView
-            android:id="@+id/emptyView"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:paddingTop="12dp"
-            android:paddingBottom="32dp"
-            android:drawablePadding="8dp"
-            android:gravity="center_horizontal"
-            android:text="@string/file_list_empty"
-            android:textAppearance="?textAppearanceListItem"
-            android:visibility="gone"
-            app:drawableTopCompat="@drawable/file_icon_240dp" />
-
-        <androidx.swiperefreshlayout.widget.ThemedSwipeRefreshLayout
-            android:id="@+id/swipeRefreshLayout"
+        <FrameLayout
+            android:id="@+id/listGlassContainer"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="match_parent"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_glacial_list_card"
+            android:clipToOutline="true"
+            android:outlineProvider="background">
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerView"
+            <ProgressBar
+                android:id="@+id/progress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/errorText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:paddingTop="12dp"
+                android:paddingBottom="32dp"
+                android:drawablePadding="8dp"
+                android:gravity="center_horizontal"
+                android:textAppearance="?textAppearanceListItem"
+                android:textColor="@color/glacial_text_secondary"
+                android:visibility="gone"
+                app:drawableTopCompat="@drawable/error_icon_240dp" />
+
+            <TextView
+                android:id="@+id/emptyView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:paddingTop="12dp"
+                android:paddingBottom="32dp"
+                android:drawablePadding="8dp"
+                android:gravity="center_horizontal"
+                android:text="@string/file_list_empty"
+                android:textAppearance="?textAppearanceListItem"
+                android:textColor="@color/glacial_text_secondary"
+                android:visibility="gone"
+                app:drawableTopCompat="@drawable/file_icon_240dp" />
+
+            <androidx.swiperefreshlayout.widget.ThemedSwipeRefreshLayout
+                android:id="@+id/swipeRefreshLayout"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:paddingBottom="@dimen/list_bottom_padding_with_fab"
-                android:clipToPadding="false"
-                android:fitsSystemWindows="true"
-                tools:listitem="@layout/file_item_list" />
-        </androidx.swiperefreshlayout.widget.ThemedSwipeRefreshLayout>
+                android:layout_height="match_parent">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recyclerView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="@dimen/list_bottom_padding_with_fab"
+                    android:clipToPadding="false"
+                    android:fitsSystemWindows="true"
+                    tools:listitem="@layout/file_item_list" />
+            </androidx.swiperefreshlayout.widget.ThemedSwipeRefreshLayout>
+        </FrameLayout>
     </me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout>
 </merge>

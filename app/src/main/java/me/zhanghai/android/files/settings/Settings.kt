@@ -181,4 +181,71 @@ object Settings {
             R.string.pref_key_read_remote_files_for_thumbnail,
             R.bool.pref_default_value_read_remote_files_for_thumbnail
         )
+
+    val RECYCLE_BIN_ENABLED: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_recycle_bin_enabled,
+            R.bool.pref_default_value_recycle_bin_enabled
+        )
+
+    val RECYCLE_BIN_RETENTION_DAYS: SettingLiveData<Int> =
+        IntegerSettingLiveData(
+            R.string.pref_key_recycle_bin_retention_days,
+            R.integer.pref_default_value_recycle_bin_retention_days
+        )
+
+    val HTTP_SERVER_PORT: SettingLiveData<Int> =
+        IntegerSettingLiveData(
+            R.string.pref_key_http_server_port,
+            R.integer.pref_default_value_http_server_port
+        )
+
+    val HTTP_SERVER_HOME_DIRECTORY: SettingLiveData<Path> =
+        ParcelValueSettingLiveData(
+            R.string.pref_key_http_server_home_directory,
+            @Suppress("DEPRECATION")
+            Paths.get(Environment.getExternalStorageDirectory().absolutePath)
+        )
+
+    val HTTP_SERVER_WRITABLE: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_http_server_writable,
+            R.bool.pref_default_value_http_server_writable
+        )
+
+    val FILE_LIST_COMPACT_MODE: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_file_list_compact_mode,
+            R.bool.pref_default_value_file_list_compact_mode
+        )
+
+    val FILE_LIST_GRID_COLUMNS: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_file_list_grid_columns,
+            R.string.pref_default_value_file_list_grid_columns
+        )
+
+    val FILE_LIST_SHOW_DIRECTORY_ITEM_COUNT: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_file_list_show_directory_item_count,
+            R.bool.pref_default_value_file_list_show_directory_item_count
+        )
+
+    val TEXT_EDITOR_SHOW_LINE_NUMBERS: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_text_editor_show_line_numbers,
+            R.bool.pref_default_value_text_editor_show_line_numbers
+        )
+
+    val TEXT_EDITOR_WORD_WRAP: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_text_editor_word_wrap,
+            R.bool.pref_default_value_text_editor_word_wrap
+        )
+
+    val USE_SHIZUKU_APK_INSTALLER: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_use_shizuku_apk_installer,
+            R.bool.pref_default_value_use_shizuku_apk_installer
+        )
 }

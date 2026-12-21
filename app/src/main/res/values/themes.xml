@@ -16,18 +16,28 @@
 
         <item name="actionBarTheme">@style/ThemeOverlay.MaterialFiles.ActionBar</item>
         <item name="actionBarPopupTheme">@style/ThemeOverlay.MaterialFiles.ActionBarPopup</item>
-        <item name="android:colorBackground">?colorSurface</item>
+        <item name="android:colorBackground">@color/glacial_bg_solid</item>
+        <item name="android:windowBackground">@drawable/bg_glacial_canvas</item>
         <item name="dropDownListViewStyle">@style/Widget.MaterialFiles.ListView.DropDown</item>
+        <item name="popupMenuStyle">@style/Widget.MaterialFiles.Glacial.PopupMenu</item>
+        <item name="android:popupMenuStyle">@style/Widget.MaterialFiles.Glacial.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.MaterialFiles.Glacial.PopupMenu</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.MaterialFiles.Glacial.AlertDialog</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.MaterialFiles.Glacial.AlertDialog</item>
         <!-- https://developer.android.com/training/tv/start/start#transition-color -->
         <item name="android:windowAllowEnterTransitionOverlap">true</item>
         <item name="android:windowAllowReturnTransitionOverlap">true</item>
 
-        <item name="colorPrimary">@color/color_primary</item>
+        <item name="colorPrimary">@color/glacial_accent_primary</item>
         <item name="colorPrimaryVariant">?colorPrimary</item>
-        <item name="colorSecondary">?colorPrimary</item>
-        <item name="colorOnSecondary">?colorOnPrimary</item>
-        <item name="colorSecondaryVariant">?colorSecondary</item>
-        <item name="colorSurface">@color/color_surface</item>
+        <item name="colorOnPrimary">@color/glacial_accent_on_primary</item>
+        <item name="colorSecondary">@color/glacial_accent_primary</item>
+        <item name="colorOnSecondary">@color/glacial_accent_on_primary</item>
+        <item name="colorSecondaryVariant">@color/glacial_accent_secondary</item>
+        <item name="colorSurface">@color/glacial_surface_popup</item>
+        <item name="colorOnSurface">@color/glacial_text_primary</item>
+        <item name="android:textColorPrimary">@color/glacial_text_primary</item>
+        <item name="android:textColorSecondary">@color/glacial_text_secondary</item>
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.MaterialFiles.MediumComponent</item>
         <item name="buttonBarButtonStyle">@style/Widget.MaterialComponents.Button.TextButton.Dialog</item>
         <item name="materialCardViewStyle">@style/Widget.MaterialFiles.CardView</item>
@@ -36,7 +46,7 @@
         <item name="textInputStyle">?textInputOutlinedStyle</item>
         <item name="minTouchTargetSize">0dp</item>
 
-        <item name="colorAppBarSurface">?colorSurface</item>
+        <item name="colorAppBarSurface">@android:color/transparent</item>
     </style>
     <style name="Theme.MaterialFiles" parent="Base.Theme.MaterialFiles" />
 

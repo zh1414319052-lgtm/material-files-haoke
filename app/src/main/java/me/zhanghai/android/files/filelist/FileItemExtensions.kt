@@ -49,11 +49,15 @@ fun FileItem.getMimeTypeName(context: Context): String {
 val FileItem.isArchiveFile: Boolean
     get() = path.isArchiveFile(mimeType)
 
+val FileItem.isSplitApkArchive: Boolean
+    get() = !attributes.isDirectory
+        && me.zhanghai.android.files.fileaction.ShizukuApkInstaller.isSplitApkExtension(name)
+
 val FileItem.isListable: Boolean
-    get() = attributes.isDirectory || isArchiveFile
+    get() = attributes.isDirectory || isArchiveFile || isSplitApkArchive
 
 val FileItem.listablePath: Path
-    get() = if (isArchiveFile) path.createArchiveRootPath() else path
+    get() = if (isArchiveFile || isSplitApkArchive) path.createArchiveRootPath() else path
 
 // @see PathAttributesFetcher.fetch
 val FileItem.supportsThumbnail: Boolean

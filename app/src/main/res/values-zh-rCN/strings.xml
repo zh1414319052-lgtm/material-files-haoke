@@ -560,7 +560,8 @@
     <string name="text_editor_save_success">已保存</string>
     <string name="text_editor_reload_message">您确定要重新加载吗？对此文档未保存的变更将丢失。</string>
     <string name="text_editor_encoding">编码</string>
-    <string name="text_editor_close_message">您确定要舍弃对此文档未保存的变更吗？</string>
+    <string name="text_editor_close_message">关闭前是否保存对此文档未保存的更改？</string>
+    <string name="text_editor_save_and_exit">保存并退出</string>
 
     <string name="ftp_server_title">FTP 服务器</string>
     <string name="ftp_server_state_title">状态</string>
@@ -636,6 +637,8 @@
 
     <string name="about_title">关于</string>
     <string name="about_version_title">版本</string>
+    <string name="about_community_edition_summary">基于 Material Files 开源项目的社区体验优化版</string>
+    <string name="about_haoke_tools_title">浩科工具站</string>
     <string name="about_github_title">在 GitHub 上查看</string>
     <string name="about_licenses_title">许可证</string>
     <string name="about_privacy_policy_title">隐私权政策</string>
@@ -643,4 +646,162 @@
     <string name="about_author_name_title">张海</string>
     <string name="about_author_github_title">在 GitHub 上关注</string>
     <string name="about_author_twitter_title">在 Twitter 上关注</string>
+
+    <!-- 侧边栏新增入口 -->
+    <string name="navigation_categories">分类与最近</string>
+    <string name="navigation_storage_analysis">存储空间分析</string>
+    <string name="navigation_recycle_bin">回收站</string>
+    <string name="navigation_http_server">网页快传 (HTTP)</string>
+
+    <!-- 设置项新增 -->
+    <string name="settings_file_list_compact_mode_title">紧凑列表模式</string>
+    <string name="settings_file_list_grid_columns_title">网格列数</string>
+    <string-array name="settings_file_list_grid_columns_entries">
+        <item>自动</item>
+        <item>2 列</item>
+        <item>3 列</item>
+        <item>4 列</item>
+    </string-array>
+    <string name="settings_file_list_show_directory_item_count_title">显示文件夹内项目数</string>
+    <string name="settings_recycle_bin_enabled_title">启用回收站</string>
+    <string name="settings_recycle_bin_enabled_summary">删除本地文件时优先移入回收站，保留 30 天后自动清理</string>
+    <string name="settings_use_shizuku_apk_installer_title">优先使用 Shizuku 安装 APK</string>
+    <string name="settings_use_shizuku_apk_installer_summary">Shizuku 可用时直接静默安装 APK 及分包（.apks/.xapk/.apkm）</string>
+
+    <!-- 文件列表与批量操作 -->
+    <plurals name="file_item_directory_count_format">
+        <item quantity="other">%1$,d 项</item>
+    </plurals>
+    <string name="select_range">区间连选</string>
+    <string name="batch_rename_action">批量重命名</string>
+    <string name="batch_rename_title_format">批量重命名（%1$d 项）</string>
+    <string name="batch_rename_find_hint">查找文本</string>
+    <string name="batch_rename_replace_hint">替换为</string>
+    <string name="batch_rename_use_regex">使用正则表达式</string>
+    <string name="batch_rename_prefix_hint">添加前缀</string>
+    <string name="batch_rename_suffix_hint">添加后缀</string>
+    <string name="batch_rename_numbering">序号起始</string>
+    <string name="batch_rename_digits_label">位数</string>
+    <string name="batch_rename_extension_hint">修改扩展名（可选，无需点号）</string>
+    <string name="batch_rename_preview_title">重命名预览</string>
+    <string name="batch_rename_invalid_regex_format">正则表达式无效：%1$s</string>
+    <string name="batch_rename_invalid_names_format">有 %1$d 个目标文件名不合法</string>
+    <string name="batch_rename_duplicate_names_format">检测到 %1$d 个重名冲突</string>
+    <string name="batch_rename_success_format">已批量重命名 %1$d 项</string>
+    <string name="save_as_multiple_success_format">已保存 %1$d 个文件到 %2$s</string>
+
+    <!-- 回收站 -->
+    <string name="recycle_bin_title">回收站</string>
+    <string name="recycle_bin_empty">回收站为空</string>
+    <string name="recycle_bin_move_action">移至回收站</string>
+    <string name="recycle_bin_delete_permanently">彻底删除</string>
+    <string name="recycle_bin_restore">还原</string>
+    <string name="recycle_bin_restore_all">全部还原</string>
+    <string name="recycle_bin_empty_action">清空回收站</string>
+    <string name="recycle_bin_subtitle_format">%1$d 项 · %2$s</string>
+    <string name="recycle_bin_moved_format">已将 %1$d 项移至回收站</string>
+    <string name="recycle_bin_moved_one_success">已移至回收站</string>
+    <string name="recycle_bin_move_failed_format">移至回收站失败：%1$s</string>
+    <string name="recycle_bin_restored_format">已还原 %1$d 项</string>
+    <string name="recycle_bin_deleted_format">已彻底删除 %1$d 项</string>
+    <string name="recycle_bin_operation_failed_format">%1$d 项操作失败</string>
+    <string name="recycle_bin_confirm_delete_one_format">确定彻底删除“%1$s”？删除后无法恢复。</string>
+    <string name="recycle_bin_confirm_empty_message">确定彻底删除回收站中的 %1$d 项？删除后无法恢复。</string>
+
+    <!-- 存储空间分析与清理 -->
+    <string name="storage_analysis_title">存储空间分析</string>
+    <string name="storage_analysis_rescan">重新扫描</string>
+    <string name="storage_analysis_scanning">正在扫描存储空间…</string>
+    <string name="storage_analysis_tab_folders">目录占用</string>
+    <string name="storage_analysis_tab_large_files">大文件</string>
+    <string name="storage_analysis_tab_duplicates">重复文件</string>
+    <string name="storage_analysis_progress_walking_format">正在扫描：%1$,d 个文件（%2$s）</string>
+    <string name="storage_analysis_progress_hashing_format">正在校验重复文件：%1$,d 个文件（%2$s）</string>
+    <string name="storage_analysis_summary_format">共 %1$,d 个文件 · %2$s</string>
+    <string name="storage_analysis_parent_folder">返回上级目录</string>
+    <string name="storage_analysis_folder_subtitle_format">%1$,d 个文件 · 占比 %2$s</string>
+    <string name="storage_analysis_empty_folder">空文件夹</string>
+    <string name="storage_analysis_large_summary_format">≥ %1$d MB：共 %2$,d 个文件（%3$s）</string>
+    <string name="storage_analysis_threshold_button_format">阈值：%1$d MB</string>
+    <string name="storage_analysis_no_large_files">未发现大文件</string>
+    <string name="storage_analysis_dup_summary_format">发现 %1$,d 组重复文件 · 可释放 %2$s</string>
+    <string name="storage_analysis_smart_select_duplicates">一键选中多余副本</string>
+    <string name="storage_analysis_dup_group_badge_format">第 %1$d 组（共 %2$d 份）</string>
+    <string name="storage_analysis_no_duplicates">未发现重复文件</string>
+    <string name="storage_analysis_selected_summary_format">已选 %1$d 项（%2$s）</string>
+    <string name="storage_analysis_clean_selected">清理选中</string>
+    <string name="storage_analysis_confirm_clean_format">确定清理选中的 %1$d 个文件？</string>
+    <string name="storage_analysis_cleaned_format">已清理 %1$d 个文件</string>
+
+    <!-- 局域网网页快传 -->
+    <string name="http_server_title">网页快传 (HTTP)</string>
+    <string name="http_server_start">启动服务</string>
+    <string name="http_server_qr_desc">网页快传二维码</string>
+    <string name="http_server_allow_upload">允许浏览器上传文件与新建文件夹</string>
+    <string name="http_server_local_only_hint">网页快传目前仅支持本机存储目录</string>
+    <string name="http_server_port_invalid">端口号需在 1024 到 65535 之间</string>
+    <string name="notification_channel_http_server_name">网页快传服务</string>
+    <string name="notification_channel_http_server_description">局域网网页快传运行时显示状态通知</string>
+
+    <!-- 分类与最近文件 -->
+    <string name="category_browser_title">分类与最近</string>
+    <string name="category_browser_empty">暂无符合条件的文件</string>
+    <string name="category_browser_subtitle_format">%1$s · %2$,d 项</string>
+    <string name="category_recent">最近 7 天</string>
+    <string name="category_images">图片</string>
+    <string name="category_videos">视频</string>
+    <string name="category_audio">音频</string>
+    <string name="category_documents">文档</string>
+    <string name="category_archives">压缩包</string>
+    <string name="category_apks">安装包</string>
+    <string name="category_action_open_folder">打开所在文件夹</string>
+
+    <!-- 内置 PDF 阅读器 -->
+    <string name="pdf_viewer_title">PDF 阅读器</string>
+    <string name="pdf_viewer_jump_page">跳转页码</string>
+    <string name="pdf_viewer_jump_page_title_format">跳转到指定页（1–%1$d）</string>
+    <string name="pdf_viewer_jump_page_invalid_format">请输入 1 到 %1$d 之间的页码</string>
+    <string name="pdf_viewer_open_error">无法打开 PDF 文件</string>
+    <string name="pdf_viewer_empty">此 PDF 文档没有页面</string>
+    <string name="pdf_viewer_error_format">打开 PDF 失败：%1$s</string>
+
+    <!-- 文本编辑器增强 -->
+    <string name="text_editor_find_replace">查找与替换</string>
+    <string name="text_editor_show_line_numbers">显示行号</string>
+    <string name="text_editor_word_wrap">自动换行</string>
+    <string name="text_editor_find_hint">查找内容…</string>
+    <string name="text_editor_replace_hint">替换为…</string>
+    <string name="text_editor_replace_one">替换</string>
+    <string name="text_editor_replace_all">全部替换</string>
+    <string name="text_editor_replaced_all_format">已替换 %1$d 处</string>
+
+    <!-- Shizuku 单包/分包 APK 安装 -->
+    <string name="file_open_split_apk_message">是否通过 Shizuku 安装此分包安装包，或查看其压缩包内容？</string>
+    <string name="file_open_apk_install_shizuku">Shizuku 安装</string>
+    <string name="file_open_apk_install_system">系统安装</string>
+    <string name="shizuku_apk_installer_installing">正在通过 Shizuku 安装 %1$s…</string>
+    <string name="shizuku_apk_installer_success">已安装 %1$s</string>
+    <string name="shizuku_apk_installer_failed">Shizuku 安装失败：%1$s</string>
+    <string name="shizuku_apk_installer_not_running">Shizuku 未运行，请先启动 Shizuku</string>
+    <string name="shizuku_apk_installer_permission_denied">未授予 Shizuku 权限</string>
+    <string name="shizuku_apk_installer_no_apks_found">该分包文件中未找到 APK</string>
+
+    <!-- 冰川玻璃首页快捷卡片 -->
+    <string name="glacial_internal_storage_title">内部存储</string>
+    <string name="glacial_tile_categories">分类与最近</string>
+    <string name="glacial_tile_analysis">空间分析</string>
+    <string name="glacial_tile_http">网页快传</string>
+    <string name="glacial_tile_recycle">回收站</string>
+    <string name="glacial_storage_usage_format">%1$s / %2$s</string>
+
+    <!-- 浩科签名更新检测 -->
+    <string name="about_check_updates_title">检查浩科版更新</string>
+    <string name="haoke_update_checking">正在检查更新…</string>
+    <string name="haoke_update_up_to_date">当前已是最新版本</string>
+    <string name="haoke_update_check_failed">暂时无法检查更新，请稍后再试</string>
+    <string name="haoke_update_dialog_title_format">发现新版本（%1$s）</string>
+    <string name="haoke_update_dialog_empty_notes">浩科工具站已发布经过签名校验的新版本，可前往详情页查看下载。</string>
+    <string name="haoke_update_action_view">查看更新</string>
+    <string name="haoke_update_action_later">稍后提醒</string>
+    <string name="haoke_update_action_ignore">忽略此版本</string>
 </resources>

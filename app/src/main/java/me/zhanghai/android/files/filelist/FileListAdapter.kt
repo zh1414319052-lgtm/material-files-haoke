@@ -5,7 +5,10 @@
 
 package me.zhanghai.android.files.filelist
 
+import android.os.Handler
+import android.os.Looper
 import android.text.TextUtils
+import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
@@ -17,6 +20,9 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
 import coil.load
+import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
 import java8.nio.file.Path
 import me.zhanghai.android.fastscroll.PopupTextProvider
 import me.zhanghai.android.files.R
@@ -33,6 +39,7 @@ import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.isEncrypted
+import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.AnimatedListAdapter
 import me.zhanghai.android.files.ui.CheckableForegroundLinearLayout
@@ -40,7 +47,6 @@ import me.zhanghai.android.files.ui.CheckableItemBackground
 import me.zhanghai.android.files.util.isMaterial3Theme
 import me.zhanghai.android.files.util.layoutInflater
 import me.zhanghai.android.files.util.valueCompat
-import java.util.Locale
 
 class FileListAdapter(
     private val listener: Listener
@@ -86,6 +92,43 @@ class FileListAdapter(
             _nameEllipsize = value
             notifyItemRangeChanged(0, itemCount, PAYLOAD_STATE_CHANGED)
         }
+
+    var compactMode: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            notifyItemRangeChanged(0, itemCount)
+        }
+
+    var showDirectoryItemCount: Boolean = true
+        set(value) {
+            if (field == value) return
+            field = value
+            notifyItemRangeChanged(0, itemCount)
+        }
+
+    private val directoryCountCache = ConcurrentHashMap<String, Int>()
+    private val directoryCountExecutor = Executors.newFixedThreadPool(2)
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    fun selectRangeFiles() {
+        val selectedIndices = selectedFiles.mapNotNull { filePositionMap[it.path] }
+        if (selectedIndices.size < 2) {
+            return
+        }
+        val minIndex = selectedIndices.minOrNull() ?: return
+        val maxIndex = selectedIndices.maxOrNull() ?: return
+        val files = fileItemSetOf()
+        for (index in minIndex..maxIndex) {
+            val file = getItem(index)
+            if (isFileSelectable(file)) {
+                files.add(file)
+            }
+        }
+        if (files.isNotEmpty()) {
+            listener.selectFiles(files, true)
+        }
+    }
 
     fun replaceSelectedFiles(files: FileItemSet) {
         val changedFiles = fileItemSetOf()
@@ -156,6 +199,7 @@ class FileListAdapter(
     fun replaceListAndIsSearching(list: List<FileItem>, isSearching: Boolean) {
         val clear = this.isSearching != isSearching
         this.isSearching = isSearching
+        directoryCountCache.clear()
         val sortedList = if (!isSearching) list.sortedWith(sortOptions.createComparator()) else list
         super.replace(sortedList, clear)
         rebuildFilePositionMap()
@@ -200,10 +244,85 @@ class FileListAdapter(
                     )
                 }
             }
-            popupMenu = PopupMenu(menuButton.context, menuButton)
-                .apply { inflate(R.menu.file_item) }
-            menuButton.setOnClickListener { popupMenu.show() }
+            menuButton.setOnClickListener { showPopupMenu(this) }
         }
+    }
+
+    private fun showPopupMenu(holder: ViewHolder) {
+        val file = holder.boundFile ?: return
+        val popupMenu = holder.popupMenu ?: PopupMenu(holder.menuButton.context, holder.menuButton)
+            .apply { inflate(R.menu.file_item) }
+            .also { holder.popupMenu = it }
+        val menu = popupMenu.menu
+        val path = file.path
+        val isDirectory = file.attributes.isDirectory
+        val hasPickOptions = pickOptions != null
+        val isReadOnly = path.fileSystem.isReadOnly
+        val isArchivePath = path.isArchivePath
+        menu.findItem(R.id.action_cut).isVisible = !hasPickOptions && !isReadOnly
+        menu.findItem(R.id.action_copy).apply {
+            isVisible = !hasPickOptions
+            setTitle(if (isArchivePath) R.string.file_item_action_extract else R.string.copy)
+        }
+        menu.findItem(R.id.action_delete).isVisible = !isReadOnly
+        menu.findItem(R.id.action_rename).isVisible = !isReadOnly
+        menu.findItem(R.id.action_extract).isVisible = file.isArchiveFile
+        menu.findItem(R.id.action_archive).isVisible = !isArchivePath
+        menu.findItem(R.id.action_add_bookmark).isVisible = isDirectory
+        popupMenu.setOnMenuItemClickListener {
+            when (it.itemId) {
+                R.id.action_open_with -> {
+                    listener.openFileWith(file)
+                    true
+                }
+                R.id.action_cut -> {
+                    listener.cutFile(file)
+                    true
+                }
+                R.id.action_copy -> {
+                    listener.copyFile(file)
+                    true
+                }
+                R.id.action_delete -> {
+                    listener.confirmDeleteFile(file)
+                    true
+                }
+                R.id.action_rename -> {
+                    listener.showRenameFileDialog(file)
+                    true
+                }
+                R.id.action_extract -> {
+                    listener.extractFile(file)
+                    true
+                }
+                R.id.action_archive -> {
+                    listener.showCreateArchiveDialog(file)
+                    true
+                }
+                R.id.action_share -> {
+                    listener.shareFile(file)
+                    true
+                }
+                R.id.action_copy_path -> {
+                    listener.copyPath(file)
+                    true
+                }
+                R.id.action_add_bookmark -> {
+                    listener.addBookmark(file)
+                    true
+                }
+                R.id.action_create_shortcut -> {
+                    listener.createShortcut(file)
+                    true
+                }
+                R.id.action_properties -> {
+                    listener.showPropertiesDialog(file)
+                    true
+                }
+                else -> false
+            }
+        }
+        popupMenu.show()
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
@@ -212,16 +331,12 @@ class FileListAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int, payloads: List<Any>) {
         val file = getItem(position)
+        holder.boundFile = file
         val isDirectory = file.attributes.isDirectory
         val isEnabled = isFileSelectable(file) || isDirectory
         holder.itemLayout.isEnabled = isEnabled
         holder.menuButton.isEnabled = isEnabled
-        val menu = holder.popupMenu.menu
         val path = file.path
-        val hasPickOptions = pickOptions != null
-        val isReadOnly = path.fileSystem.isReadOnly
-        menu.findItem(R.id.action_cut).isVisible = !hasPickOptions && !isReadOnly
-        menu.findItem(R.id.action_copy).isVisible = !hasPickOptions
         val checked = file in selectedFiles
         holder.itemLayout.isChecked = checked
         holder.nameText.apply {
@@ -317,75 +432,70 @@ class FileListAdapter(
             }
         }
         holder.nameText.text = file.name
-        holder.descriptionText?.text = if (isDirectory) {
-            null
-        } else {
-            val context = holder.descriptionText!!.context
-            val lastModificationTime = attributes.lastModifiedTime().toInstant()
-                .formatShort(context)
-            val size = attributes.fileSize.formatHumanReadable(context)
-            val descriptionSeparator = context.getString(R.string.file_item_description_separator)
-            listOf(lastModificationTime, size).joinToString(descriptionSeparator)
+        if (viewType == FileViewType.LIST) {
+            val context = holder.itemLayout.context
+            val targetHeightPx = if (compactMode) {
+                TypedValue.applyDimension(
+                    TypedValue.COMPLEX_UNIT_DIP, 52f, context.resources.displayMetrics
+                ).toInt()
+            } else {
+                context.resources.getDimensionPixelSize(R.dimen.two_line_list_item_height)
+            }
+            val lp = holder.itemLayout.layoutParams
+            if (lp != null && lp.height != targetHeightPx) {
+                lp.height = targetHeightPx
+                holder.itemLayout.layoutParams = lp
+            }
         }
-        val isArchivePath = path.isArchivePath
-        menu.findItem(R.id.action_copy)
-            .setTitle(if (isArchivePath) R.string.file_item_action_extract else R.string.copy)
-        menu.findItem(R.id.action_delete).isVisible = !isReadOnly
-        menu.findItem(R.id.action_rename).isVisible = !isReadOnly
-        menu.findItem(R.id.action_extract).isVisible = file.isArchiveFile
-        menu.findItem(R.id.action_archive).isVisible = !isArchivePath
-        menu.findItem(R.id.action_add_bookmark).isVisible = isDirectory
-        holder.popupMenu.setOnMenuItemClickListener {
-            when (it.itemId) {
-                R.id.action_open_with -> {
-                    listener.openFileWith(file)
-                    true
+        holder.descriptionText?.let { descView ->
+            if (isDirectory) {
+                if (showDirectoryItemCount && path.isLinuxPath) {
+                    val key = path.toFile().absolutePath
+                    val cached = directoryCountCache[key]
+                    if (cached != null) {
+                        descView.text = descView.context.resources.getQuantityString(
+                            R.plurals.file_item_directory_count_format, cached, cached
+                        )
+                    } else {
+                        descView.text = null
+                        val includeHidden = Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
+                        directoryCountExecutor.execute {
+                            val dirFile = path.toFile()
+                            val count = try {
+                                val names = dirFile.list()
+                                if (names == null) {
+                                    -1
+                                } else if (includeHidden) {
+                                    names.size
+                                } else {
+                                    names.count { !it.startsWith(".") }
+                                }
+                            } catch (_: Exception) {
+                                -1
+                            }
+                            if (count >= 0) {
+                                directoryCountCache[key] = count
+                                mainHandler.post {
+                                    if (holder.boundFile?.path == path && showDirectoryItemCount) {
+                                        descView.text = descView.context.resources.getQuantityString(
+                                            R.plurals.file_item_directory_count_format, count, count
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    descView.text = null
                 }
-                R.id.action_cut -> {
-                    listener.cutFile(file)
-                    true
-                }
-                R.id.action_copy -> {
-                    listener.copyFile(file)
-                    true
-                }
-                R.id.action_delete -> {
-                    listener.confirmDeleteFile(file)
-                    true
-                }
-                R.id.action_rename -> {
-                    listener.showRenameFileDialog(file)
-                    true
-                }
-                R.id.action_extract -> {
-                    listener.extractFile(file)
-                    true
-                }
-                R.id.action_archive -> {
-                    listener.showCreateArchiveDialog(file)
-                    true
-                }
-                R.id.action_share -> {
-                    listener.shareFile(file)
-                    true
-                }
-                R.id.action_copy_path -> {
-                    listener.copyPath(file)
-                    true
-                }
-                R.id.action_add_bookmark -> {
-                    listener.addBookmark(file)
-                    true
-                }
-                R.id.action_create_shortcut -> {
-                    listener.createShortcut(file)
-                    true
-                }
-                R.id.action_properties -> {
-                    listener.showPropertiesDialog(file)
-                    true
-                }
-                else -> false
+            } else {
+                val context = descView.context
+                val lastModificationTime = attributes.lastModifiedTime().toInstant()
+                    .formatShort(context)
+                val size = attributes.fileSize.formatHumanReadable(context)
+                val descriptionSeparator =
+                    context.getString(R.string.file_item_description_separator)
+                descView.text = listOf(lastModificationTime, size).joinToString(descriptionSeparator)
             }
         }
     }
@@ -463,7 +573,8 @@ class FileListAdapter(
             binding.menuButton
         )
 
-        lateinit var popupMenu: PopupMenu
+        var boundFile: FileItem? = null
+        var popupMenu: PopupMenu? = null
     }
 
     interface Listener {

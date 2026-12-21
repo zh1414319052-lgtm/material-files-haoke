@@ -17,6 +17,7 @@ import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.children
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -25,6 +26,7 @@ import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextEditorFragmentBinding
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.ThemedFastScroller
 import me.zhanghai.android.files.util.ActionState
 import me.zhanghai.android.files.util.DataState
@@ -36,6 +38,7 @@ import me.zhanghai.android.files.util.fadeInUnsafe
 import me.zhanghai.android.files.util.fadeOutUnsafe
 import me.zhanghai.android.files.util.isReady
 import me.zhanghai.android.files.util.showToast
+import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.util.viewModels
 import java.nio.charset.Charset
 
@@ -53,6 +56,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private lateinit var onBackPressedCallback: OnBackPressedCallback
 
     private var isSettingText = false
+    private var matchRanges: List<IntRange> = emptyList()
+    private var currentMatchIndex = -1
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -115,6 +120,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             binding.textEdit.onRestoreInstanceState(textEditSavedState)
         }
         binding.textEdit.doAfterTextChanged {
+            updateLineNumbers()
+            if (binding.findReplacePanel.isVisible) {
+                refreshMatches(selectCurrent = false)
+            }
             if (isSettingText) {
                 return@doAfterTextChanged
             }
@@ -125,7 +134,150 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             viewModel.isTextChanged.value = true
         }
 
+        setupFindReplacePanel()
+        applyEditorPreferences()
+
         // TODO: Request storage permission if not granted.
+    }
+
+    private fun setupFindReplacePanel() {
+        binding.findInput.doAfterTextChanged { refreshMatches(selectCurrent = true) }
+        binding.matchCaseCheck.setOnCheckedChangeListener { _, _ ->
+            refreshMatches(selectCurrent = true)
+        }
+        binding.prevMatchButton.setOnClickListener { navigateMatch(-1) }
+        binding.nextMatchButton.setOnClickListener { navigateMatch(1) }
+        binding.replaceOneButton.setOnClickListener { replaceCurrentMatch() }
+        binding.replaceAllButton.setOnClickListener { replaceAllMatches() }
+        binding.closeFindButton.setOnClickListener {
+            binding.findReplacePanel.isVisible = false
+        }
+    }
+
+    private fun applyEditorPreferences() {
+        val showLineNumbers = Settings.TEXT_EDITOR_SHOW_LINE_NUMBERS.valueCompat
+        val wordWrap = Settings.TEXT_EDITOR_WORD_WRAP.valueCompat
+        binding.lineNumbersText.isVisible = showLineNumbers
+        binding.textEdit.setHorizontallyScrolling(!wordWrap)
+        val lp = binding.textEdit.layoutParams
+        lp.width = if (wordWrap) {
+            ViewGroup.LayoutParams.MATCH_PARENT
+        } else {
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        }
+        binding.textEdit.layoutParams = lp
+        updateLineNumbers()
+    }
+
+    private fun updateLineNumbers() {
+        if (!binding.lineNumbersText.isVisible) return
+        val text = binding.textEdit.text ?: return
+        var lineCount = 1
+        for (i in 0 until text.length) {
+            if (text[i] == '\n') lineCount++
+        }
+        val sb = StringBuilder(lineCount * 5)
+        for (line in 1..lineCount) {
+            if (line > 1) sb.append('\n')
+            sb.append(line)
+        }
+        binding.lineNumbersText.text = sb.toString()
+    }
+
+    private fun refreshMatches(selectCurrent: Boolean) {
+        val query = binding.findInput.text.toString()
+        val content = binding.textEdit.text.toString()
+        if (query.isEmpty()) {
+            matchRanges = emptyList()
+            currentMatchIndex = -1
+            binding.matchCountText.text = "0/0"
+            return
+        }
+        val ignoreCase = !binding.matchCaseCheck.isChecked
+        val ranges = ArrayList<IntRange>()
+        var searchFrom = 0
+        while (searchFrom <= content.length - query.length) {
+            val found = content.indexOf(query, startIndex = searchFrom, ignoreCase = ignoreCase)
+            if (found < 0) break
+            ranges.add(found until (found + query.length))
+            searchFrom = found + query.length.coerceAtLeast(1)
+        }
+        matchRanges = ranges
+        if (ranges.isEmpty()) {
+            currentMatchIndex = -1
+            binding.matchCountText.text = "0/0"
+        } else {
+            if (currentMatchIndex !in ranges.indices) {
+                currentMatchIndex = 0
+            }
+            binding.matchCountText.text = "${currentMatchIndex + 1}/${ranges.size}"
+            if (selectCurrent) {
+                focusMatch(currentMatchIndex)
+            }
+        }
+    }
+
+    private fun navigateMatch(delta: Int) {
+        if (matchRanges.isEmpty()) {
+            refreshMatches(selectCurrent = true)
+            return
+        }
+        currentMatchIndex = (currentMatchIndex + delta + matchRanges.size) % matchRanges.size
+        binding.matchCountText.text = "${currentMatchIndex + 1}/${matchRanges.size}"
+        focusMatch(currentMatchIndex)
+    }
+
+    private fun focusMatch(index: Int) {
+        val range = matchRanges.getOrNull(index) ?: return
+        val editable = binding.textEdit.text ?: return
+        val start = range.first.coerceIn(0, editable.length)
+        val end = (range.last + 1).coerceIn(start, editable.length)
+        binding.textEdit.requestFocus()
+        binding.textEdit.setSelection(start, end)
+        val layout = binding.textEdit.layout
+        if (layout != null) {
+            val line = layout.getLineForOffset(start)
+            val y = layout.getLineTop(line)
+            binding.scrollView.smoothScrollTo(0, y)
+        }
+    }
+
+    private fun replaceCurrentMatch() {
+        if (matchRanges.isEmpty()) return
+        val idx = currentMatchIndex.coerceIn(0, matchRanges.lastIndex)
+        val range = matchRanges[idx]
+        val replacement = binding.replaceInput.text?.toString().orEmpty()
+        val editable = binding.textEdit.text ?: return
+        if (range.first >= 0 && range.last + 1 <= editable.length) {
+            editable.replace(range.first, range.last + 1, replacement)
+            refreshMatches(selectCurrent = true)
+        }
+    }
+
+    private fun replaceAllMatches() {
+        val query = binding.findInput.text.toString()
+        if (query.isEmpty()) return
+        val replacement = binding.replaceInput.text.toString()
+        val ignoreCase = !binding.matchCaseCheck.isChecked
+        val original = binding.textEdit.text.toString()
+        var count = 0
+        val sb = StringBuilder(original.length)
+        var cursor = 0
+        while (cursor <= original.length - query.length) {
+            val found = original.indexOf(query, cursor, ignoreCase)
+            if (found < 0) break
+            sb.append(original, cursor, found)
+            sb.append(replacement)
+            cursor = found + query.length
+            count++
+        }
+        sb.append(original, cursor, original.length)
+        if (count > 0) {
+            binding.textEdit.setText(sb.toString())
+            viewModel.isTextChanged.value = true
+            showToast(getString(R.string.text_editor_replaced_all_format, count))
+            refreshMatches(selectCurrent = false)
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -145,10 +297,34 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
         updateSaveMenuItem()
         updateEncodingMenuItems()
+        menuBinding.lineNumbersItem.isChecked = Settings.TEXT_EDITOR_SHOW_LINE_NUMBERS.valueCompat
+        menuBinding.wordWrapItem.isChecked = Settings.TEXT_EDITOR_WORD_WRAP.valueCompat
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
         when (item.itemId) {
+            R.id.action_find_replace -> {
+                binding.findReplacePanel.isVisible = !binding.findReplacePanel.isVisible
+                if (binding.findReplacePanel.isVisible) {
+                    binding.findInput.requestFocus()
+                    refreshMatches(selectCurrent = false)
+                }
+                true
+            }
+            R.id.action_line_numbers -> {
+                val next = !Settings.TEXT_EDITOR_SHOW_LINE_NUMBERS.valueCompat
+                Settings.TEXT_EDITOR_SHOW_LINE_NUMBERS.putValue(next)
+                item.isChecked = next
+                applyEditorPreferences()
+                true
+            }
+            R.id.action_word_wrap -> {
+                val next = !Settings.TEXT_EDITOR_WORD_WRAP.valueCompat
+                Settings.TEXT_EDITOR_WORD_WRAP.putValue(next)
+                item.isChecked = next
+                applyEditorPreferences()
+                true
+            }
             R.id.action_save -> {
                 save()
                 true
@@ -172,7 +348,15 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         return false
     }
 
+    override fun saveAndFinish() {
+        viewModel.shouldFinishAfterSave = true
+        if (viewModel.writeFileState.value.isReady) {
+            save()
+        }
+    }
+
     override fun finish() {
+        viewModel.shouldFinishAfterSave = false
         requireActivity().finish()
     }
 
@@ -266,12 +450,20 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         when (state) {
             is ActionState.Ready, is ActionState.Running -> updateSaveMenuItem()
             is ActionState.Success -> {
+                val shouldFinish = viewModel.shouldFinishAfterSave
+                viewModel.shouldFinishAfterSave = false
                 showToast(R.string.text_editor_save_success)
                 viewModel.finishWritingFile()
                 viewModel.isTextChanged.value = false
+                if (shouldFinish) {
+                    finish()
+                }
             }
             // The error will be toasted by service so we should never show it in UI.
-            is ActionState.Error -> viewModel.finishWritingFile()
+            is ActionState.Error -> {
+                viewModel.shouldFinishAfterSave = false
+                viewModel.finishWritingFile()
+            }
         }
     }
 
@@ -288,6 +480,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private class MenuBinding private constructor(
         val menu: Menu,
         val saveItem: MenuItem,
+        val lineNumbersItem: MenuItem,
+        val wordWrapItem: MenuItem,
         val encodingSubMenu: SubMenu
     ) {
         companion object {
@@ -300,7 +494,13 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                         .titleCondensed = charsetName
                 }
                 encodingSubMenu.setGroupCheckable(Menu.NONE, true, true)
-                return MenuBinding(menu, menu.findItem(R.id.action_save), encodingSubMenu)
+                return MenuBinding(
+                    menu,
+                    menu.findItem(R.id.action_save),
+                    menu.findItem(R.id.action_line_numbers),
+                    menu.findItem(R.id.action_word_wrap),
+                    encodingSubMenu
+                )
             }
         }
     }

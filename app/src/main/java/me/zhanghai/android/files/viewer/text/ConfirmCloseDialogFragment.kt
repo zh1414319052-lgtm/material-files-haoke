@@ -20,7 +20,10 @@ class ConfirmCloseDialogFragment : AppCompatDialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         return MaterialAlertDialogBuilder(requireContext(), theme)
             .setMessage(R.string.text_editor_close_message)
-            .setPositiveButton(R.string.keep_editing, null)
+            .setPositiveButton(R.string.text_editor_save_and_exit) { _, _ ->
+                listener.saveAndFinish()
+            }
+            .setNeutralButton(R.string.keep_editing, null)
             .setNegativeButton(R.string.discard) { _, _ -> listener.finish() }
             .create()
     }
@@ -32,6 +35,7 @@ class ConfirmCloseDialogFragment : AppCompatDialogFragment() {
     }
 
     interface Listener {
+        fun saveAndFinish()
         fun finish()
     }
 }

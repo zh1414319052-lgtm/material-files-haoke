@@ -32,10 +32,11 @@ class BreadcrumbLayout : HorizontalScrollView {
         ColorStateList(
             arrayOf(intArrayOf(android.R.attr.state_activated), intArrayOf()),
             intArrayOf(
-                context.getColorByAttr(android.R.attr.textColorPrimary),
-                context.getColorByAttr(android.R.attr.textColorSecondary)
+                context.getColor(R.color.glacial_accent_on_primary),
+                context.getColor(R.color.glacial_text_secondary)
             )
         )
+    private val arrowColor = ColorStateList.valueOf(context.getColor(R.color.glacial_text_tertiary))
     private val popupContext = context.withTheme(
         context.getResourceIdByAttr(androidx.appcompat.R.attr.actionBarPopupTheme)
     )
@@ -166,7 +167,7 @@ class BreadcrumbLayout : HorizontalScrollView {
                 true
             }
             binding.text.setTextColor(itemColor)
-            binding.arrowImage.imageTintList = itemColor
+            binding.arrowImage.imageTintList = arrowColor
             binding.root.tag = binding to menu
             itemsLayout.addView(binding.root, 0)
         }
@@ -177,9 +178,13 @@ class BreadcrumbLayout : HorizontalScrollView {
             @Suppress("UNCHECKED_CAST")
             val tag = itemsLayout.getChildAt(index).tag as Pair<BreadcrumbItemBinding, PopupMenu>
             val (binding, menu) = tag
+            val isActivated = index == data.selectedIndex
             binding.text.text = data.nameProducers[index](binding.text.context)
+            binding.text.setBackgroundResource(
+                if (isActivated) R.drawable.bg_glacial_breadcrumb_active else 0
+            )
             binding.arrowImage.isVisible = index != data.paths.size - 1
-            binding.root.isActivated = index == data.selectedIndex
+            binding.root.isActivated = isActivated
             val path = data.paths[index]
             binding.root.setOnClickListener {
                 if (data.selectedIndex == index) {

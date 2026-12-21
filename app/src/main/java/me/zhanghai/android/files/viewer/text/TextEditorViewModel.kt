@@ -125,6 +125,8 @@ class TextEditorViewModel(file: Path) : ViewModel() {
 
     val isTextChanged = MutableStateFlow(false)
 
+    var shouldFinishAfterSave = false
+
     private val _writeFileState =
         MutableStateFlow<ActionState<Pair<Path, String>, Unit>>(ActionState.Ready())
     val writeFileState = _writeFileState.asStateFlow()

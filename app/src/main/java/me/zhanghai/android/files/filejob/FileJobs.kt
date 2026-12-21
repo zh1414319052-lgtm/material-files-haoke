@@ -45,6 +45,7 @@ import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.filelist.OpenFileAsDialogActivity
 import me.zhanghai.android.files.filelist.OpenFileAsDialogFragment
+import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.archiver.ArchiveWriter
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
@@ -990,12 +991,20 @@ class DeleteFileJob(private val paths: List<Path>) : FileJob() {
 }
 
 @Throws(IOException::class)
-private fun FileJob.delete(path: Path, transferInfo: TransferInfo?, actionAllInfo: ActionAllInfo) {
+private fun FileJob.delete(
+    path: Path,
+    transferInfo: TransferInfo?,
+    actionAllInfo: ActionAllInfo,
+    updateBookmarks: Boolean = true
+) {
     var retry: Boolean
     do {
         retry = false
         try {
             path.delete()
+            if (updateBookmarks) {
+                BookmarkDirectories.onPathDeleted(path)
+            }
             if (transferInfo != null) {
                 transferInfo.incrementTransferredFileCount()
                 postDeleteNotification(transferInfo, path)
@@ -1073,6 +1082,7 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
             val target = targetDirectory.resolveForeign(source.fileName)
             try {
                 moveAtomically(source, target)
+                BookmarkDirectories.onPathMovedOrRenamed(source, target)
             } catch (e: InterruptedIOException) {
                 throw e
             } catch (e: IOException) {
@@ -1106,6 +1116,7 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                 val directoryInTarget = target.resolveForeign(source.relativize(directory))
                 try {
                     moveAtomically(directory, directoryInTarget)
+                    BookmarkDirectories.onPathMovedOrRenamed(directory, directoryInTarget)
                     throwIfInterrupted()
                     return FileVisitResult.SKIP_SUBTREE
                 } catch (e: InterruptedIOException) {
@@ -1149,7 +1160,9 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
                 if (exception != null) {
                     throw exception
                 }
-                delete(directory, null, actionAllInfo)
+                val directoryInTarget = target.resolveForeign(source.relativize(directory))
+                delete(directory, null, actionAllInfo, updateBookmarks = false)
+                BookmarkDirectories.onPathMovedOrRenamed(directory, directoryInTarget)
                 throwIfInterrupted()
                 return FileVisitResult.CONTINUE
             }
@@ -1542,6 +1555,38 @@ class RenameFileJob(private val path: Path, private val newName: String) : FileJ
     }
 }
 
+class BatchRenameFileJob(private val renames: List<Pair<Path, String>>) : FileJob() {
+    @Throws(IOException::class)
+    override fun run() {
+        val pairs = renames.map { (source, newName) -> source to source.resolveSibling(newName) }
+            .filter { (source, target) -> source != target }
+        if (pairs.isEmpty()) return
+
+        val sourceSet = pairs.mapTo(HashSet()) { it.first }
+        // Two-phase rename prevents collisions when target names overlap with source names
+        // (e.g. sequential renumbering 1.jpg -> 2.jpg, 2.jpg -> 3.jpg).
+        val staged = ArrayList<Triple<Path, Path, Path>>(pairs.size)
+        val token = System.currentTimeMillis()
+        for ((index, pair) in pairs.withIndex()) {
+            val (source, target) = pair
+            if (target in sourceSet || target.exists(LinkOption.NOFOLLOW_LINKS)) {
+                val tempPath = source.resolveSibling(".mf_rename_${token}_$index")
+                rename(source, tempPath)
+                staged.add(Triple(source, tempPath, target))
+            } else {
+                rename(source, target)
+            }
+            throwIfInterrupted()
+        }
+        for ((originalSource, tempPath, finalTarget) in staged) {
+            rename(tempPath, finalTarget)
+            BookmarkDirectories.onPathMovedOrRenamed(originalSource, finalTarget)
+            throwIfInterrupted()
+        }
+        showToast(getString(R.string.batch_rename_success_format, pairs.size))
+    }
+}
+
 @Throws(IOException::class)
 private fun FileJob.rename(path: Path, newPath: Path) {
     var retry: Boolean
@@ -1549,6 +1594,7 @@ private fun FileJob.rename(path: Path, newPath: Path) {
         retry = false
         try {
             moveAtomically(path, newPath)
+            BookmarkDirectories.onPathMovedOrRenamed(path, newPath)
         } catch (e: InterruptedIOException) {
             throw e
         } catch (e: IOException) {
@@ -1711,6 +1757,35 @@ private fun FileJob.postRestoreSeLinuxContextNotification(
 class SaveFileJob(private val source: Path, private val target: Path) : FileJob() {
     override fun run() {
         save(source, target)
+    }
+}
+
+class SaveMultipleFilesJob(
+    private val sources: List<Path>,
+    private val targetDirectory: Path
+) : FileJob() {
+    @Throws(IOException::class)
+    override fun run() {
+        val scanInfo = scan(sources, R.plurals.file_job_copy_scan_notification_title_format)
+        val transferInfo = TransferInfo(scanInfo, targetDirectory)
+        val actionAllInfo = ActionAllInfo()
+        var savedCount = 0
+        for (source in sources) {
+            val target = targetDirectory.resolveForeign(getTargetFileName(source))
+            if (copy(source, target, false, transferInfo, actionAllInfo)) {
+                savedCount++
+            }
+            throwIfInterrupted()
+        }
+        if (savedCount > 0) {
+            showToast(
+                getString(
+                    R.string.save_as_multiple_success_format,
+                    savedCount,
+                    getFileName(targetDirectory)
+                )
+            )
+        }
     }
 }
 

@@ -53,12 +53,28 @@ fun Path.loadFileItem(): FileItem {
         val mimeType = AndroidFileTypeDetector.getMimeType(this, attributes).asMimeType()
         return FileItem(this, nameCollationKey, attributes, null, null, isHidden, mimeType)
     }
-    val symbolicLinkTarget = readSymbolicLinkByteString().toString()
+    val symbolicLinkTarget = try {
+        readSymbolicLinkByteString().toString()
+    } catch (e: IOException) {
+        // Windows SMB shares can expose non-symlink reparse points (such as cloud files,
+        // deduplication stubs, DFS links, or restricted junctions). Do not abort the entire
+        // directory listing when FSCTL_GET_REPARSE_POINT rejects a non-symlink tag.
+        e.printStackTrace()
+        null
+    }
     val symbolicLinkTargetAttributes = try {
         readAttributes(BasicFileAttributes::class.java)
     } catch (e: IOException) {
         e.printStackTrace()
         null
+    }
+    if (symbolicLinkTarget == null && symbolicLinkTargetAttributes != null) {
+        val mimeType = AndroidFileTypeDetector.getMimeType(
+            this, symbolicLinkTargetAttributes
+        ).asMimeType()
+        return FileItem(
+            this, nameCollationKey, symbolicLinkTargetAttributes, null, null, isHidden, mimeType
+        )
     }
     val mimeType = AndroidFileTypeDetector.getMimeType(
         this, symbolicLinkTargetAttributes ?: attributes

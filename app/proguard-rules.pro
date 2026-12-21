@@ -47,6 +47,13 @@
 # Bouncy Castle
 -keep class org.bouncycastle.jcajce.provider.** { *; }
 -keep class org.bouncycastle.jce.provider.** { *; }
+-keep class org.bouncycastle.crypto.signers.Ed25519Signer { *; }
+-keep class org.bouncycastle.crypto.params.Ed25519PublicKeyParameters { *; }
+-keep class org.bouncycastle.math.ec.rfc8032.** { *; }
+
+# Haoke signed client updates & Shizuku installer
+-keep class me.zhanghai.android.files.update.** { *; }
+-keep class me.zhanghai.android.files.fileaction.ShizukuApkInstallService { *; }
 
 # SMBJ
 -dontwarn javax.el.**

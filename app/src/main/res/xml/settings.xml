@@ -53,6 +53,24 @@
             android:entries="@array/settings_file_name_ellipsize_entries"
             android:entryValues="@array/pref_entry_values_file_name_ellipsize"
             app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            android:key="@string/pref_key_file_list_compact_mode"
+            android:title="@string/settings_file_list_compact_mode_title"
+            android:defaultValue="@bool/pref_default_value_file_list_compact_mode" />
+
+        <rikka.preference.SimpleMenuPreference
+            android:key="@string/pref_key_file_list_grid_columns"
+            android:title="@string/settings_file_list_grid_columns_title"
+            android:defaultValue="@string/pref_default_value_file_list_grid_columns"
+            android:entries="@array/settings_file_list_grid_columns_entries"
+            android:entryValues="@array/pref_entry_values_file_list_grid_columns"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            android:key="@string/pref_key_file_list_show_directory_item_count"
+            android:title="@string/settings_file_list_show_directory_item_count_title"
+            android:defaultValue="@bool/pref_default_value_file_list_show_directory_item_count" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/settings_behavior_title">
@@ -107,5 +125,17 @@
             android:key="@string/pref_key_read_remote_files_for_thumbnail"
             android:title="@string/settings_read_remote_files_for_thumbnail_title"
             android:defaultValue="@bool/pref_default_value_read_remote_files_for_thumbnail" />
+
+        <SwitchPreferenceCompat
+            android:key="@string/pref_key_recycle_bin_enabled"
+            android:title="@string/settings_recycle_bin_enabled_title"
+            android:summary="@string/settings_recycle_bin_enabled_summary"
+            android:defaultValue="@bool/pref_default_value_recycle_bin_enabled" />
+
+        <SwitchPreferenceCompat
+            android:key="@string/pref_key_use_shizuku_apk_installer"
+            android:title="@string/settings_use_shizuku_apk_installer_title"
+            android:summary="@string/settings_use_shizuku_apk_installer_summary"
+            android:defaultValue="@bool/pref_default_value_use_shizuku_apk_installer" />
     </PreferenceCategory>
 </PreferenceScreen>

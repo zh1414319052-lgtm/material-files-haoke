@@ -64,23 +64,12 @@ class ThemedSpeedDialView : SpeedDialView {
             useCompatPadding = false
         }
         val context = context
-        if (context.isMaterial3Theme) {
-            mainFabClosedBackgroundColor =
-                context.getColorByAttr(com.google.android.material.R.attr.colorSecondaryContainer)
-            mainFabClosedIconColor =
-                context.getColorByAttr(com.google.android.material.R.attr.colorOnSecondaryContainer)
-            mainFabOpenedBackgroundColor =
-                context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
-            mainFabOpenedIconColor =
-                context.getColorByAttr(com.google.android.material.R.attr.colorOnPrimary)
-        } else {
-            mainFabClosedBackgroundColor =
-                context.getColorByAttr(com.google.android.material.R.attr.colorSecondary)
-            mainFabClosedIconColor =
-                context.getColorByAttr(com.google.android.material.R.attr.colorOnSecondary)
-            mainFabOpenedBackgroundColor = mainFabClosedBackgroundColor
-            mainFabOpenedIconColor = mainFabClosedIconColor
-        }
+        val glacialPrimary = context.getColor(me.zhanghai.android.files.R.color.glacial_accent_primary)
+        val glacialOnPrimary = context.getColor(me.zhanghai.android.files.R.color.glacial_accent_on_primary)
+        mainFabClosedBackgroundColor = glacialPrimary
+        mainFabClosedIconColor = glacialOnPrimary
+        mainFabOpenedBackgroundColor = glacialPrimary
+        mainFabOpenedIconColor = glacialOnPrimary
         // Always use our own animation to fix the library issue that ripple is rotated as well.
         val mainFabDrawable = RotateDrawable().apply {
             drawable = mainFab.drawable

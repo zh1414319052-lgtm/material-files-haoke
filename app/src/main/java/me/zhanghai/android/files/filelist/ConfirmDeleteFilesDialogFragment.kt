@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.recyclebin.RecycleBinManager
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.args
 import me.zhanghai.android.files.util.getQuantityString
@@ -44,11 +45,24 @@ class ConfirmDeleteFilesDialogFragment : AppCompatDialogFragment() {
             }
             getQuantityString(messageRes, files.size, files.size)
         }
-        return MaterialAlertDialogBuilder(requireContext(), theme)
+        val canRecycle = RecycleBinManager.canMoveToRecycleBin(files.map { it.path })
+        val builder = MaterialAlertDialogBuilder(requireContext(), theme)
             .setMessage(message)
-            .setPositiveButton(android.R.string.ok) { _, _ -> listener.deleteFiles(files) }
             .setNegativeButton(android.R.string.cancel, null)
-            .create()
+        if (canRecycle) {
+            builder
+                .setPositiveButton(R.string.recycle_bin_move_action) { _, _ ->
+                    listener.moveToRecycleBin(files)
+                }
+                .setNeutralButton(R.string.recycle_bin_delete_permanently) { _, _ ->
+                    listener.deleteFiles(files)
+                }
+        } else {
+            builder.setPositiveButton(android.R.string.ok) { _, _ ->
+                listener.deleteFiles(files)
+            }
+        }
+        return builder.create()
     }
 
     companion object {
@@ -62,5 +76,6 @@ class ConfirmDeleteFilesDialogFragment : AppCompatDialogFragment() {
 
     interface Listener {
         fun deleteFiles(files: FileItemSet)
+        fun moveToRecycleBin(files: FileItemSet)
     }
 }

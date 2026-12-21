@@ -1,0 +1,229 @@
+{
+  "schema": "haoke-android-density-spec-v1",
+  "project": "质感文件 Glacial Glass",
+  "revision": 2,
+  "targetLogicalWidthDp": 360,
+  "targetLogicalHeightDp": 792,
+  "calibrationRule": "In attachBaseContext(): when shortSidePx >= 480, set densityDpi = Math.round(shortSidePx * 160f / 360.0f) and clamp fontScale in [0.95f, 1.15f].",
+  "backdropBlurNodes": [
+    {
+      "board": "home",
+      "id": "nav_menu_btn",
+      "backdropBlurDp": 14.0,
+      "radiusDp": 20.0,
+      "fillGradient": null,
+      "strokeGradient": null,
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "home",
+      "id": "nav_search_btn",
+      "backdropBlurDp": 14.0,
+      "radiusDp": 20.0,
+      "fillGradient": null,
+      "strokeGradient": null,
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "home",
+      "id": "nav_sort_btn",
+      "backdropBlurDp": 14.0,
+      "radiusDp": 20.0,
+      "fillGradient": null,
+      "strokeGradient": null,
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "home",
+      "id": "nav_more_btn",
+      "backdropBlurDp": 14.0,
+      "radiusDp": 20.0,
+      "fillGradient": null,
+      "strokeGradient": null,
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "home",
+      "id": "storage_glass_card",
+      "backdropBlurDp": 18.0,
+      "radiusDp": 22.0,
+      "fillGradient": null,
+      "strokeGradient": null,
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "home",
+      "id": "breadcrumb_bar",
+      "backdropBlurDp": 14.0,
+      "radiusDp": 17.0,
+      "fillGradient": null,
+      "strokeGradient": null,
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    },
+    {
+      "board": "home",
+      "id": "file_list_glass_card",
+      "backdropBlurDp": 18.0,
+      "radiusDp": 22.0,
+      "fillGradient": null,
+      "strokeGradient": null,
+      "recommendedWidget": "FrostedGlassLinearLayout / Dimezis BlurView / Compose Haze"
+    }
+  ],
+  "shadowNodes": [
+    {
+      "board": "home",
+      "id": "nav_menu_btn",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 3.0,
+        "blur": 10.0,
+        "spread": 0.0,
+        "color": "#1E3A5F1A"
+      }
+    },
+    {
+      "board": "home",
+      "id": "nav_search_btn",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 3.0,
+        "blur": 10.0,
+        "spread": 0.0,
+        "color": "#1E3A5F1A"
+      }
+    },
+    {
+      "board": "home",
+      "id": "nav_sort_btn",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 3.0,
+        "blur": 10.0,
+        "spread": 0.0,
+        "color": "#1E3A5F1A"
+      }
+    },
+    {
+      "board": "home",
+      "id": "nav_more_btn",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 3.0,
+        "blur": 10.0,
+        "spread": 0.0,
+        "color": "#1E3A5F1A"
+      }
+    },
+    {
+      "board": "home",
+      "id": "storage_glass_card",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 6.0,
+        "blur": 18.0,
+        "spread": 0.0,
+        "color": "#1E3A5F1A"
+      }
+    },
+    {
+      "board": "home",
+      "id": "tile_categories",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 2.0,
+        "blur": 8.0,
+        "spread": 0.0,
+        "color": "#1E3A5F1A"
+      }
+    },
+    {
+      "board": "home",
+      "id": "tile_analysis",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 2.0,
+        "blur": 8.0,
+        "spread": 0.0,
+        "color": "#1E3A5F1A"
+      }
+    },
+    {
+      "board": "home",
+      "id": "tile_http",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 2.0,
+        "blur": 8.0,
+        "spread": 0.0,
+        "color": "#1E3A5F1A"
+      }
+    },
+    {
+      "board": "home",
+      "id": "tile_recycle",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 2.0,
+        "blur": 8.0,
+        "spread": 0.0,
+        "color": "#1E3A5F1A"
+      }
+    },
+    {
+      "board": "home",
+      "id": "breadcrumb_bar",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 2.0,
+        "blur": 8.0,
+        "spread": 0.0,
+        "color": "#1E3A5F1A"
+      }
+    },
+    {
+      "board": "home",
+      "id": "file_list_glass_card",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 6.0,
+        "blur": 20.0,
+        "spread": 0.0,
+        "color": "#1E3A5F1A"
+      }
+    },
+    {
+      "board": "home",
+      "id": "fab_add",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 6.0,
+        "blur": 16.0,
+        "spread": 0.0,
+        "color": "#1F6FEB4D"
+      }
+    },
+    {
+      "board": "surfaces",
+      "id": "overflow_menu_card",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 8.0,
+        "blur": 24.0,
+        "spread": 0.0,
+        "color": "#1E3A5F1A"
+      }
+    },
+    {
+      "board": "surfaces",
+      "id": "modal_dialog_card",
+      "shadow": {
+        "dx": 0.0,
+        "dy": 12.0,
+        "blur": 28.0,
+        "spread": 0.0,
+        "color": "#1E3A5F1A"
+      }
+    }
+  ]
+}

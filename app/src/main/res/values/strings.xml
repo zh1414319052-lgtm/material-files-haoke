@@ -712,7 +712,8 @@
     <string name="text_editor_save_success">Saved</string>
     <string name="text_editor_reload_message">Are you sure you want to reload? Unsaved changes to this document will be lost.</string>
     <string name="text_editor_encoding">Encoding</string>
-    <string name="text_editor_close_message">Are you sure you want to discard unsaved changes to this document?</string>
+    <string name="text_editor_close_message">Save changes to this document before closing?</string>
+    <string name="text_editor_save_and_exit">Save &amp; exit</string>
 
     <string name="ftp_server_title">FTP server</string>
     <string name="ftp_server_state_title">Status</string>
@@ -796,6 +797,8 @@
 
     <string name="about_title">About</string>
     <string name="about_version_title">Version</string>
+    <string name="about_community_edition_summary">Community-enhanced build based on Material Files</string>
+    <string name="about_haoke_tools_title">Haoke Tools</string>
     <string name="about_github_title">View on GitHub</string>
     <string name="about_licenses_title">Licenses</string>
     <string name="about_privacy_policy_title">Privacy policy</string>
@@ -806,4 +809,163 @@
 
     <string name="shortcut_downloads_title" translatable="false">@string/navigation_standard_directory_downloads</string>
     <string name="shortcut_ftp_server_title" translatable="false">@string/ftp_server_title</string>
+
+    <!-- Navigation additions -->
+    <string name="navigation_categories">Categories &amp; recent</string>
+    <string name="navigation_storage_analysis">Storage analysis</string>
+    <string name="navigation_recycle_bin">Recycle bin</string>
+    <string name="navigation_http_server">Web transfer (HTTP)</string>
+
+    <!-- Settings additions -->
+    <string name="settings_file_list_compact_mode_title">Compact list mode</string>
+    <string name="settings_file_list_grid_columns_title">Grid columns</string>
+    <string-array name="settings_file_list_grid_columns_entries">
+        <item>Auto</item>
+        <item>2 columns</item>
+        <item>3 columns</item>
+        <item>4 columns</item>
+    </string-array>
+    <string name="settings_file_list_show_directory_item_count_title">Show folder item count</string>
+    <string name="settings_recycle_bin_enabled_title">Enable recycle bin</string>
+    <string name="settings_recycle_bin_enabled_summary">Offer moving local files to recycle bin instead of permanent deletion (auto-purged after 30 days)</string>
+    <string name="settings_use_shizuku_apk_installer_title">Use Shizuku APK installer</string>
+    <string name="settings_use_shizuku_apk_installer_summary">Install APK and split APK (.apks/.xapk/.apkm) packages via Shizuku when available</string>
+
+    <!-- File list & batch operations -->
+    <plurals name="file_item_directory_count_format">
+        <item quantity="one">%1$,d item</item>
+        <item quantity="other">%1$,d items</item>
+    </plurals>
+    <string name="select_range">Select range</string>
+    <string name="batch_rename_action">Batch rename</string>
+    <string name="batch_rename_title_format">Batch rename (%1$d items)</string>
+    <string name="batch_rename_find_hint">Find text</string>
+    <string name="batch_rename_replace_hint">Replace with</string>
+    <string name="batch_rename_use_regex">Use regular expression</string>
+    <string name="batch_rename_prefix_hint">Prefix</string>
+    <string name="batch_rename_suffix_hint">Suffix</string>
+    <string name="batch_rename_numbering">Numbering from</string>
+    <string name="batch_rename_digits_label">Digits</string>
+    <string name="batch_rename_extension_hint">New extension (optional, without dot)</string>
+    <string name="batch_rename_preview_title">Preview</string>
+    <string name="batch_rename_invalid_regex_format">Invalid regex: %1$s</string>
+    <string name="batch_rename_invalid_names_format">%1$d target names are invalid</string>
+    <string name="batch_rename_duplicate_names_format">%1$d duplicate target names detected</string>
+    <string name="batch_rename_success_format">Renamed %1$d items</string>
+    <string name="save_as_multiple_success_format">Saved %1$d files to %2$s</string>
+
+    <!-- Recycle bin -->
+    <string name="recycle_bin_title">Recycle bin</string>
+    <string name="recycle_bin_empty">Recycle bin is empty</string>
+    <string name="recycle_bin_move_action">Move to recycle bin</string>
+    <string name="recycle_bin_delete_permanently">Delete permanently</string>
+    <string name="recycle_bin_restore">Restore</string>
+    <string name="recycle_bin_restore_all">Restore all</string>
+    <string name="recycle_bin_empty_action">Empty recycle bin</string>
+    <string name="recycle_bin_subtitle_format">%1$d items · %2$s</string>
+    <string name="recycle_bin_moved_format">Moved %1$d items to recycle bin</string>
+    <string name="recycle_bin_moved_one_success">Moved to recycle bin</string>
+    <string name="recycle_bin_move_failed_format">Failed to move to recycle bin: %1$s</string>
+    <string name="recycle_bin_restored_format">Restored %1$d items</string>
+    <string name="recycle_bin_deleted_format">Permanently deleted %1$d items</string>
+    <string name="recycle_bin_operation_failed_format">%1$d items failed</string>
+    <string name="recycle_bin_confirm_delete_one_format">Permanently delete \"%1$s\"? This cannot be undone.</string>
+    <string name="recycle_bin_confirm_empty_message">Permanently delete %1$d items in the recycle bin? This cannot be undone.</string>
+
+    <!-- Storage analysis -->
+    <string name="storage_analysis_title">Storage analysis</string>
+    <string name="storage_analysis_rescan">Rescan</string>
+    <string name="storage_analysis_scanning">Scanning storage…</string>
+    <string name="storage_analysis_tab_folders">Folders</string>
+    <string name="storage_analysis_tab_large_files">Large files</string>
+    <string name="storage_analysis_tab_duplicates">Duplicates</string>
+    <string name="storage_analysis_progress_walking_format">Scanning: %1$,d files (%2$s)</string>
+    <string name="storage_analysis_progress_hashing_format">Checking duplicates: %1$,d files (%2$s)</string>
+    <string name="storage_analysis_summary_format">%1$,d files · %2$s</string>
+    <string name="storage_analysis_parent_folder">Parent folder</string>
+    <string name="storage_analysis_folder_subtitle_format">%1$,d files · %2$s</string>
+    <string name="storage_analysis_empty_folder">Empty folder</string>
+    <string name="storage_analysis_large_summary_format">≥ %1$d MB: %2$,d files (%3$s)</string>
+    <string name="storage_analysis_threshold_button_format">Threshold: %1$d MB</string>
+    <string name="storage_analysis_no_large_files">No large files found</string>
+    <string name="storage_analysis_dup_summary_format">%1$,d duplicate groups · %2$s reclaimable</string>
+    <string name="storage_analysis_smart_select_duplicates">Select redundant copies</string>
+    <string name="storage_analysis_dup_group_badge_format">Group #%1$d (%2$d copies)</string>
+    <string name="storage_analysis_no_duplicates">No duplicate files found</string>
+    <string name="storage_analysis_selected_summary_format">Selected %1$d (%2$s)</string>
+    <string name="storage_analysis_clean_selected">Clean selected</string>
+    <string name="storage_analysis_confirm_clean_format">Clean %1$d selected files?</string>
+    <string name="storage_analysis_cleaned_format">Cleaned %1$d files</string>
+
+    <!-- LAN HTTP Web transfer -->
+    <string name="http_server_title">Web transfer (HTTP)</string>
+    <string name="http_server_start">Start</string>
+    <string name="http_server_qr_desc">QR code for Web transfer address</string>
+    <string name="http_server_allow_upload">Allow browser upload &amp; folder creation</string>
+    <string name="http_server_local_only_hint">Only local storage folders are supported for Web transfer</string>
+    <string name="http_server_port_invalid">Port must be between 1024 and 65535</string>
+    <string name="notification_channel_http_server_name">Web transfer server</string>
+    <string name="notification_channel_http_server_description">Shows status while the local Web transfer server is running</string>
+
+    <!-- Categories & recent -->
+    <string name="category_browser_title">Categories &amp; recent</string>
+    <string name="category_browser_empty">No matching files found</string>
+    <string name="category_browser_subtitle_format">%1$s · %2$,d items</string>
+    <string name="category_recent">Recent (7d)</string>
+    <string name="category_images">Images</string>
+    <string name="category_videos">Videos</string>
+    <string name="category_audio">Audio</string>
+    <string name="category_documents">Documents</string>
+    <string name="category_archives">Archives</string>
+    <string name="category_apks">Installers</string>
+    <string name="category_action_open_folder">Open containing folder</string>
+
+    <!-- Built-in PDF reader -->
+    <string name="pdf_viewer_title">PDF viewer</string>
+    <string name="pdf_viewer_jump_page">Go to page</string>
+    <string name="pdf_viewer_jump_page_title_format">Go to page (1–%1$d)</string>
+    <string name="pdf_viewer_jump_page_invalid_format">Enter a page number between 1 and %1$d</string>
+    <string name="pdf_viewer_open_error">Unable to open PDF file</string>
+    <string name="pdf_viewer_empty">PDF document has no pages</string>
+    <string name="pdf_viewer_error_format">Failed to open PDF: %1$s</string>
+
+    <!-- Text editor enhancements -->
+    <string name="text_editor_find_replace">Find &amp; replace</string>
+    <string name="text_editor_show_line_numbers">Show line numbers</string>
+    <string name="text_editor_word_wrap">Word wrap</string>
+    <string name="text_editor_find_hint">Find…</string>
+    <string name="text_editor_replace_hint">Replace with…</string>
+    <string name="text_editor_replace_one">Replace</string>
+    <string name="text_editor_replace_all">Replace all</string>
+    <string name="text_editor_replaced_all_format">Replaced %1$d occurrences</string>
+
+    <!-- Shizuku APK & split APK installer -->
+    <string name="file_open_split_apk_message">Install this split APK bundle via Shizuku, or view its archive contents?</string>
+    <string name="file_open_apk_install_shizuku">Shizuku install</string>
+    <string name="file_open_apk_install_system">System install</string>
+    <string name="shizuku_apk_installer_installing">Installing %1$s via Shizuku…</string>
+    <string name="shizuku_apk_installer_success">Installed %1$s</string>
+    <string name="shizuku_apk_installer_failed">Shizuku install failed: %1$s</string>
+    <string name="shizuku_apk_installer_not_running">Shizuku is not running. Start Shizuku first.</string>
+    <string name="shizuku_apk_installer_permission_denied">Shizuku permission was denied</string>
+    <string name="shizuku_apk_installer_no_apks_found">No APK files found in this package</string>
+
+    <!-- Glacial Frosted Glass Hero Card -->
+    <string name="glacial_internal_storage_title">Internal storage</string>
+    <string name="glacial_tile_categories">Categories</string>
+    <string name="glacial_tile_analysis">Analysis</string>
+    <string name="glacial_tile_http">Web transfer</string>
+    <string name="glacial_tile_recycle">Recycle bin</string>
+    <string name="glacial_storage_usage_format">%1$s / %2$s</string>
+
+    <!-- Haoke signed client update checker -->
+    <string name="about_check_updates_title">Check for updates</string>
+    <string name="haoke_update_checking">Checking for updates…</string>
+    <string name="haoke_update_up_to_date">You are already on the latest version</string>
+    <string name="haoke_update_check_failed">Could not check for updates right now</string>
+    <string name="haoke_update_dialog_title_format">New version available (%1$s)</string>
+    <string name="haoke_update_dialog_empty_notes">A newer verified Haoke edition is available on haoke.org.</string>
+    <string name="haoke_update_action_view">View update</string>
+    <string name="haoke_update_action_later">Later</string>
+    <string name="haoke_update_action_ignore">Ignore version</string>
 </resources>

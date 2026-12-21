@@ -17,12 +17,15 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.about.AboutActivity
+import me.zhanghai.android.files.category.CategoryBrowserActivity
 import me.zhanghai.android.files.compat.getDescriptionCompat
 import me.zhanghai.android.files.compat.isPrimaryCompat
 import me.zhanghai.android.files.compat.pathCompat
 import me.zhanghai.android.files.file.JavaFile
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.ftpserver.FtpServerActivity
+import me.zhanghai.android.files.httpserver.HttpServerActivity
+import me.zhanghai.android.files.recyclebin.RecycleBinActivity
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.settings.StandardDirectoryListActivity
@@ -30,6 +33,7 @@ import me.zhanghai.android.files.storage.AddStorageDialogActivity
 import me.zhanghai.android.files.storage.FileSystemRoot
 import me.zhanghai.android.files.storage.Storage
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
+import me.zhanghai.android.files.storageanalysis.StorageAnalysisActivity
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.isMounted
 import me.zhanghai.android.files.util.putArgs
@@ -58,6 +62,8 @@ val navigationItems: List<NavigationItem?>
                 add(null)
                 addAll(bookmarkDirectoryItems)
             }
+            add(null)
+            addAll(toolItems)
             add(null)
             addAll(menuItems)
         }
@@ -353,9 +359,28 @@ private class BookmarkDirectoryItem(
     }
 }
 
-private val menuItems: List<NavigationItem>
-    @Size(3)
+private val toolItems: List<NavigationItem>
     get() = listOf(
+        IntentMenuItem(
+            R.drawable.category_icon_white_24dp, R.string.navigation_categories,
+            CategoryBrowserActivity::class.createIntent()
+        ),
+        IntentMenuItem(
+            R.drawable.storage_analysis_icon_white_24dp, R.string.navigation_storage_analysis,
+            StorageAnalysisActivity::class.createIntent()
+        ),
+        IntentMenuItem(
+            R.drawable.recycle_bin_icon_white_24dp, R.string.navigation_recycle_bin,
+            RecycleBinActivity::class.createIntent()
+        )
+    )
+
+private val menuItems: List<NavigationItem>
+    get() = listOf(
+        IntentMenuItem(
+            R.drawable.http_server_icon_white_24dp, R.string.navigation_http_server,
+            HttpServerActivity::class.createIntent()
+        ),
         IntentMenuItem(
             R.drawable.shared_directory_icon_white_24dp, R.string.navigation_ftp_server,
             FtpServerActivity::class.createIntent()

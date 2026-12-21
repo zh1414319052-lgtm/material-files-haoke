@@ -15,16 +15,17 @@
     <me.zhanghai.android.files.ui.CoordinatorAppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="?colorAppBarSurface"
+        android:background="@android:color/transparent"
         android:theme="?actionBarTheme"
-        app:liftOnScroll="true"
-        app:liftOnScrollTargetViewId="@id/scrollView">
+        app:elevation="0dp"
+        app:liftOnScroll="false">
 
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?actionBarSize"
-            app:popupTheme="?actionBarPopupTheme" />
+            app:popupTheme="?actionBarPopupTheme"
+            app:titleTextAppearance="@style/Widget.MaterialFiles.Glacial.Toolbar.Title" />
     </me.zhanghai.android.files.ui.CoordinatorAppBarLayout>
 
     <me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout
@@ -127,7 +128,74 @@
                                     android:maxLines="1"
                                     android:text="@string/app_version"
                                     android:textAppearance="@style/TextAppearance.AppCompat.Caption" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="@dimen/content_start_from_screen_edge_margin_minus_24dp"
+                                    android:layout_marginTop="2dp"
+                                    android:text="@string/about_community_edition_summary"
+                                    android:textAppearance="@style/TextAppearance.AppCompat.Caption" />
                             </LinearLayout>
+                        </me.zhanghai.android.foregroundcompat.ForegroundLinearLayout>
+
+                        <me.zhanghai.android.foregroundcompat.ForegroundLinearLayout
+                            android:id="@+id/checkUpdatesLayout"
+                            android:layout_width="match_parent"
+                            android:layout_height="?listPreferredItemHeightSmall"
+                            android:paddingStart="?android:listPreferredItemPaddingStart"
+                            android:paddingEnd="?android:listPreferredItemPaddingEnd"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?selectableItemBackground"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="@dimen/icon_size"
+                                android:layout_height="@dimen/icon_size"
+                                android:scaleType="centerCrop"
+                                android:src="@drawable/update_icon_white_24dp"
+                                app:tint="@color/glacial_accent_primary" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/content_start_from_screen_edge_margin_minus_24dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="@string/about_check_updates_title"
+                                android:textAppearance="?textAppearanceListItem"
+                                android:textColor="@color/glacial_accent_primary" />
+                        </me.zhanghai.android.foregroundcompat.ForegroundLinearLayout>
+
+                        <me.zhanghai.android.foregroundcompat.ForegroundLinearLayout
+                            android:id="@+id/haokeToolsLayout"
+                            android:layout_width="match_parent"
+                            android:layout_height="?listPreferredItemHeightSmall"
+                            android:paddingStart="?android:listPreferredItemPaddingStart"
+                            android:paddingEnd="?android:listPreferredItemPaddingEnd"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?selectableItemBackground"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="@dimen/icon_size"
+                                android:layout_height="@dimen/icon_size"
+                                android:scaleType="centerCrop"
+                                android:src="@drawable/open_in_new_icon_white_24dp"
+                                app:tint="?colorControlNormal" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="@dimen/content_start_from_screen_edge_margin_minus_24dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:text="@string/about_haoke_tools_title"
+                                android:textAppearance="?textAppearanceListItem" />
                         </me.zhanghai.android.foregroundcompat.ForegroundLinearLayout>
 
                         <me.zhanghai.android.foregroundcompat.ForegroundLinearLayout
